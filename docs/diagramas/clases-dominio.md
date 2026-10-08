@@ -242,6 +242,18 @@ classDiagram
     IServicioAdministracionEventos ..> IAlmacenamientoArchivos
     IServicioAdministracionEventos ..> IUnidadDeTrabajo
     IServicioCategorias ..> IRepositorioCategorias
+    class IRepositorioCartelera {
+        <<interface>>
+        +ListarProximosAsync(filtro, ahora, ct)
+        +ListarCategoriasConEventosProximosAsync(ahora, ct)
+        +ObtenerDetalleAsync(id, ahora, ct)
+    }
+    class IServicioCartelera {
+        <<interface>>
+        +ObtenerCarteleraAsync(filtro, ct) Respuesta~CarteleraDto~
+        +ObtenerDetalleAsync(id, esAdministrador, ct) Respuesta~EventoDetallePublicoDto~
+    }
+    IServicioCartelera ..> IRepositorioCartelera
     IServicioAdministracionUsuarios ..> IRepositorioUsuarios
     IServicioAdministracionUsuarios ..> IServicioIdentidad
     IServicioAdministracionUsuarios ..> IUnidadDeTrabajo
