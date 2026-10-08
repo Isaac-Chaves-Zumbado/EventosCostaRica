@@ -8,6 +8,16 @@
 
 **Input**: User description: "Pantalla exclusiva de administradores para crear, actualizar, cancelar y mostrar eventos (con distribución de asientos configurable hasta 10×10 y zonas de precio por rango de filas), ciclo Borrador → Publicado → Agotado/Finalizado o Cancelado, reglas de edición cuando ya hay ventas, y administración de categorías."
 
+## Clarifications
+
+### Session 2026-10-07
+
+- Q: Si un evento con ventas se reprograma más de una vez, ¿qué fecha y lugar se conservan
+  como originales? → A: Los vigentes en la primera reprogramación; se guardan una sola vez y
+  las reprogramaciones posteriores solo actualizan la fecha y el lugar actuales.
+- Q: ¿Se puede restaurar un borrador eliminado? → A: Sí; desde el filtro "Eliminados" la
+  acción Restaurar lo devuelve a Borrador, validando que su nombre no se repita en esa fecha.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Crear evento en borrador (Priority: P1)
@@ -106,7 +116,10 @@ precio.
 4. **Given** un evento con ventas, **When** cambia la fecha o el lugar, **Then** el evento queda
    marcado como Reprogramado (conservando la fecha y el lugar originales) y los boletos siguen
    siendo válidos.
-5. **Given** un evento Finalizado o Cancelado, **When** intenta editarlo, **Then** ve "Este
+5. **Given** un evento ya Reprogramado, **When** vuelve a cambiar la fecha o el lugar, **Then**
+   se actualizan la fecha y el lugar actuales y se mantienen la fecha y el lugar originales
+   guardados en la primera reprogramación.
+6. **Given** un evento Finalizado o Cancelado, **When** intenta editarlo, **Then** ve "Este
    evento ya no puede modificarse" y todo aparece en solo lectura.
 
 ---
@@ -132,6 +145,11 @@ que no se puede comprar y que en "Mis boletos" del comprador aparece "Evento can
    cuántos boletos serán marcados como cancelados antes de confirmar.
 4. **Given** un evento Finalizado, **When** intenta eliminarlo, **Then** ve "Un evento
    finalizado no puede cancelarse".
+5. **Given** un borrador eliminado, **When** el administrador lo restaura confirmando, **Then**
+   vuelve a Borrador con todos sus datos y ve "Evento restaurado".
+6. **Given** un borrador eliminado cuyo nombre ya usa otro evento no cancelado en la misma
+   fecha, **When** intenta restaurarlo, **Then** ve "Ya existe un evento con ese nombre en esa
+   fecha" y sigue eliminado.
 
 ---
 
@@ -195,7 +213,7 @@ evento existente la conserva.
   evento, un rango contiguo de filas y un precio entero positivo en colones (máximo
   ₡5.000.000). Toda fila pertenece exactamente a una zona.
 - **FR-005**: El sistema MUST rechazar nombres de evento repetidos en la misma fecha entre
-  eventos no cancelados, comparando sin distinguir mayúsculas ni tildes.
+  eventos no cancelados ni eliminados, comparando sin distinguir mayúsculas ni tildes.
 - **FR-006**: La fecha de inicio MUST ser futura al crear, publicar y reprogramar.
 - **FR-007**: Los eventos MUST tener estados: Borrador y Publicado (asignados por el
   administrador), Cancelado (al eliminar un evento publicado), y los calculados Agotado (sin
@@ -208,10 +226,12 @@ evento existente la conserva.
 - **FR-011**: Cada boleto MUST conservar el precio pagado; los cambios de precio aplican solo a
   compras posteriores.
 - **FR-012**: Cambiar fecha o lugar de un evento con ventas MUST marcarlo como Reprogramado,
-  conservando la fecha y el lugar originales.
+  conservando la fecha y el lugar originales. Los originales MUST guardarse solo en la primera
+  reprogramación; las siguientes actualizan únicamente la fecha y el lugar actuales.
 - **FR-013**: Eventos Finalizados o Cancelados MUST ser de solo lectura.
 - **FR-014**: Eliminar un borrador MUST ocultarlo (borrado lógico); eliminar un publicado MUST
-  cancelarlo; nunca se eliminan físicamente eventos ni boletos.
+  cancelarlo; nunca se eliminan físicamente eventos ni boletos. Un borrador eliminado MUST
+  poder restaurarse a Borrador, aplicando la validación de nombre de FR-005.
 - **FR-015**: El banner MUST ser JPG, PNG o WEBP de máximo 2 MB.
 - **FR-016**: La lista de administración MUST paginar (10 por página) y filtrar por estado,
   categoría y texto, mostrando vendidos/capacidad.
@@ -226,7 +246,7 @@ evento existente la conserva.
 
 - **Evento**: nombre, descripción, fecha y hora de inicio, lugar, categoría, banner, estado
   administrado (Borrador/Publicado/Cancelado), indicador de reprogramado con fecha y lugar
-  originales, filas y asientos por fila.
+  originales (los de la primera reprogramación), filas y asientos por fila.
 - **Zona**: pertenece a un evento; nombre, fila inicial, fila final y precio vigente.
 - **Asiento**: posición fila + número dentro de un evento, derivada de la distribución; su
   disponibilidad depende de si tiene un boleto activo.

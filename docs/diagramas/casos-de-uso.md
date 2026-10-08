@@ -73,7 +73,7 @@ flowchart LR
         UE1["Crear evento en borrador<br/>(distribución y zonas)"]
         UE2["Publicar / despublicar evento"]
         UE3["Editar o reprogramar evento"]
-        UE4["Eliminar borrador / cancelar evento"]
+        UE4["Eliminar o restaurar borrador /<br/>cancelar evento"]
         UE5["Administrar categorías"]
     end
     subgraph REP["📊 Reportes (007)"]

@@ -19,7 +19,9 @@ flowchart TD
     C -->|Sí| D{👤 ¿Usuario activo?}
     D -->|No| E3[❌ Tu cuenta está desactivada] --> Fin1
     D -->|Sí| R[♻️ Reiniciar intentos]
-    R --> U{¿Venía de una página protegida?}
+    R --> M{🔑 ¿Debe cambiar contraseña?<br/>asignada por admin}
+    M -->|Sí| CP[📝 Cambio obligatorio de contraseña] --> U
+    M -->|No| U{¿Venía de una página protegida?}
     U -->|Sí| P([✅ Volver a esa página])
     U -->|No| H([✅ Ir al inicio con menú según rol])
 
@@ -29,8 +31,8 @@ flowchart TD
     classDef step fill:#87CEEB,stroke:#333,stroke-width:2px,color:darkblue
     class P,H ok
     class E0,E1,E2,E3,BL err
-    class V,B,C,L,D,U dec
-    class S,F,I,R,Fin1 step
+    class V,B,C,L,D,M,U dec
+    class S,F,I,R,CP,Fin1 step
 ```
 
 ## 2. Registro de cliente (spec 001)
@@ -147,7 +149,7 @@ flowchart TD
 flowchart TD
     S([🏠 Inicio: próximos eventos]) --> BF[🔍 Buscar / filtrar por categoría]
     BF --> D[📄 Abrir detalle del evento]
-    D --> AG{¿Agotado, finalizado<br/>o no disponible?}
+    D --> AG{¿Agotado, finalizado,<br/>cancelado o no disponible?}
     AG -->|Sí| NO([⛔ Sin botón de compra])
     AG -->|No| CB[🎫 Comprar boletos]
     CB --> SES{👤 ¿Tiene sesión?}
@@ -186,18 +188,19 @@ flowchart TD
     S([👤 Abrir Mis boletos]) --> T{¿Tiene compras?}
     T -->|No| V([📭 Aún no tienes boletos → cartelera])
     T -->|Sí| TAB{Pestaña}
-    TAB -->|Próximos| PX[Eventos futuros no cancelados<br/>fecha ascendente]
-    TAB -->|Pasados| PS[Finalizados o cancelados<br/>fecha descendente]
+    TAB -->|Próximos| PX[Eventos con fecha futura<br/>incluidos cancelados · fecha ascendente]
+    TAB -->|Pasados| PS[Fecha ya alcanzada: finalizados<br/>o cancelados · fecha descendente]
     PX --> CARD[🎫 Tarjeta por evento: nombre, fecha, lugar,<br/>asientos con zona y precio pagado]
     PS --> CARD
     CARD --> EST[🏷️ Estado: Vigente · Reprogramado ·<br/>Finalizado · Evento cancelado]
     EST --> CMP[Desplegar compras del evento]
     CMP --> REC([🧾 Abrir comprobante propio])
+    CARD --> DET([📄 Abrir detalle del evento · spec 004])
 
     classDef ok fill:#90EE90,stroke:#333,stroke-width:2px,color:darkgreen
     classDef dec fill:#FFD700,stroke:#333,stroke-width:2px,color:black
     classDef step fill:#87CEEB,stroke:#333,stroke-width:2px,color:darkblue
-    class V,REC ok
+    class V,REC,DET ok
     class T,TAB dec
     class S,PX,PS,CARD,EST,CMP step
 ```
@@ -218,7 +221,7 @@ flowchart TD
     O --> G
     G --> DZ[Desplegar detalle por zona]
     G --> CSV{¿Descargar?}
-    CSV -->|Sí| DL([📥 CSV con los mismos filtros])
+    CSV -->|Sí| DL([📥 CSV con los mismos filtros<br/>punto y coma · UTF-8 con BOM])
     CSV -->|No| FIN([✅ Consultar en pantalla])
 
     classDef ok fill:#90EE90,stroke:#333,stroke-width:2px,color:darkgreen

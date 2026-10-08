@@ -8,6 +8,16 @@
 
 **Input**: User description: "Pantalla de compra donde el usuario con sesión ve el mapa de asientos por zona (disponibles y vendidos), selecciona varios asientos con total en vivo, revisa un resumen, confirma y recibe un comprobante con código de compra. Sin pago, sin límite de asientos, venta final, un asiento nunca se vende dos veces y la venta cierra al iniciar el evento."
 
+## Clarifications
+
+### Session 2026-10-07
+
+- Q: ¿Qué formato tiene el código único legible de cada compra? → A: "ECR-" seguido de 8
+  caracteres aleatorios de un alfabeto sin caracteres ambiguos (sin 0/O ni 1/I/L), por ejemplo
+  ECR-7K3QX9MP; único en todo el sistema.
+- Q: ¿El mapa abierto se actualiza solo cuando otros compran asientos? → A: Sí, consulta la
+  disponibilidad cada 15 segundos; la garantía final sigue siendo la revalidación al confirmar.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Seleccionar asientos en el mapa (Priority: P1)
@@ -35,6 +45,9 @@ de 2 zonas distintas y verificar que el total corresponde a la suma de sus preci
    deshabilitado.
 5. **Given** un usuario que usa teclado o lector de pantalla, **When** recorre el mapa, **Then**
    cada asiento se anuncia como "Fila A, asiento 5, zona VIP, ₡25.000, disponible".
+6. **Given** el mapa abierto, **When** otra persona compra asientos, **Then** en a lo sumo 15
+   segundos esos asientos aparecen como Vendidos; si alguno estaba seleccionado, se quita de la
+   selección, se recalcula el total y se avisa "El asiento B-4 acaba de venderse".
 
 ---
 
@@ -114,8 +127,12 @@ La compra se impide cuando el evento ya no admite ventas.
 
 ### Edge Cases
 
-- El usuario deja el mapa abierto mucho tiempo: al continuar o confirmar se revalida contra la
-  disponibilidad real.
+- El usuario deja el mapa abierto mucho tiempo: el mapa se actualiza cada 15 segundos y, además,
+  al continuar o confirmar se revalida contra la disponibilidad real.
+- El evento se cancela, se agota o llega su hora de inicio con el mapa abierto: en la siguiente
+  actualización se informa el nuevo estado y se deshabilita "Continuar".
+- Falla una actualización periódica (sin conexión): el mapa conserva lo último conocido y
+  reintenta en la siguiente; la confirmación sigue revalidando.
 - El usuario pulsa "Confirmar compra" varias veces o recarga el comprobante: se registra una
   sola compra.
 - Se manipula la solicitud para incluir asientos inexistentes (fila K, asiento 11) o de otro
@@ -147,7 +164,9 @@ La compra se impide cuando el evento ya no admite ventas.
 - **FR-008**: Si algún precio cambió desde el resumen, el sistema MUST mostrar el nuevo total y
   requerir una nueva confirmación.
 - **FR-009**: Cada compra MUST registrar código único legible, comprador, fecha y hora, evento,
-  total y un boleto por asiento con el precio pagado.
+  total y un boleto por asiento con el precio pagado. El código MUST tener el formato "ECR-"
+  más 8 caracteres aleatorios en mayúsculas de un alfabeto sin caracteres ambiguos (sin 0, O,
+  1, I ni L), ser único en todo el sistema y no ser secuencial ni predecible.
 - **FR-010**: El sistema MUST mostrar un comprobante con código, fecha de compra, evento, fecha y
   lugar, asientos con zona y precio, y total.
 - **FR-011**: La venta MUST cerrarse al llegar la hora de inicio del evento y MUST rechazarse
@@ -158,10 +177,13 @@ La compra se impide cuando el evento ya no admite ventas.
   una sola compra.
 - **FR-015**: Cada asiento del mapa MUST ser operable con teclado y tener una etiqueta accesible
   con fila, número, zona, precio y estado; el mapa MUST ser usable en celular.
+- **FR-016**: Mientras el mapa está abierto, el sistema MUST actualizar la disponibilidad cada
+  15 segundos, marcando como Vendidos los asientos comprados por otros y quitándolos de la
+  selección con un aviso; esta actualización no sustituye la revalidación de FR-005.
 
 ### Key Entities
 
-- **Compra**: código único, comprador, fecha y hora, evento, total, boletos.
+- **Compra**: código único (formato ECR-XXXXXXXX), comprador, fecha y hora, evento, total, boletos.
 - **Boleto**: pertenece a una compra; asiento (fila + número), zona, precio pagado y estado
   (Activo, o Evento cancelado cuando el evento se cancela).
 - **Asiento, Zona, Evento**: definidos en spec 003.

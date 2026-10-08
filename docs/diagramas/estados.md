@@ -15,6 +15,7 @@ stateDiagram-v2
     Borrador --> Borrador: Editar todo
     Borrador --> Publicado: Publicar [banner y fecha futura]
     Borrador --> Eliminado: Eliminar
+    Eliminado --> Borrador: Restaurar [nombre no repetido en la fecha]
     Publicado --> Borrador: Despublicar [sin boletos vendidos]
     Publicado --> Publicado: Editar [reglas según ventas]
     Publicado --> Agotado: Se vende el último asiento
@@ -55,6 +56,10 @@ stateDiagram-v2
         Venta final: nunca vuelve a Disponible.
         Un asiento tiene como máximo un boleto activo.
     end note
+    note left of Seleccionado
+        El mapa se actualiza cada 15 s: si otro
+        comprador lo vende, se quita con aviso.
+    end note
 ```
 
 ## Boleto (specs 005 y 006)
@@ -77,11 +82,16 @@ stateDiagram-v2
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Activo: Registro público o creado por administrador
+    [*] --> Activo: Registro público
+    [*] --> CambioPendiente: Creado por administrador
+    Activo --> CambioPendiente: Administrador restablece contraseña
+    CambioPendiente --> Activo: Usuario cambia su contraseña al iniciar sesión
     Activo --> Bloqueado: 5 intentos fallidos seguidos
-    Bloqueado --> Activo: Pasan 15 minutos / admin restablece contraseña
+    Bloqueado --> Activo: Pasan 15 minutos
+    Bloqueado --> CambioPendiente: Administrador restablece contraseña
     Activo --> Desactivado: Administrador desactiva [no es él mismo ni el último admin]
     Bloqueado --> Desactivado: Administrador desactiva
+    CambioPendiente --> Desactivado: Administrador desactiva
     Desactivado --> Activo: Administrador reactiva
 ```
 

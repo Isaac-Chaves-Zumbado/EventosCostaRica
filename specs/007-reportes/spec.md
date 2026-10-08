@@ -8,6 +8,17 @@
 
 **Input**: User description: "Submenú de reportes exclusivo de administradores: ocupación por evento y zona, ingresos por evento y zona con rango de fechas, y ventas por categoría; cada reporte descargable en CSV."
 
+## Clarifications
+
+### Session 2026-10-07
+
+- Q: En "Ventas por categoría", ¿se cuentan los boletos de eventos cancelados? → A: No; las
+  categorías suman solo ventas vigentes y al pie se muestra una fila aparte "Eventos
+  cancelados" con sus boletos e ingresos.
+- Q: ¿Qué formato exacto tiene el CSV para Excel en español? → A: Separador punto y coma,
+  codificación UTF-8 con BOM, montos como enteros sin símbolo ni separador de miles y fechas
+  yyyy-MM-dd.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Reporte de ocupación (Priority: P1)
@@ -76,6 +87,9 @@ reporte de ingresos para el mismo rango.
    por ingresos descendente.
 2. **Given** una categoría desactivada con ventas, **When** se genera el reporte, **Then**
    aparece igualmente, indicada como inactiva.
+3. **Given** ventas de eventos cancelados en el rango, **When** se genera el reporte, **Then**
+   no suman en ninguna categoría ni en el porcentaje del total y se muestran en una fila aparte
+   "Eventos cancelados" con sus boletos e ingresos.
 
 ---
 
@@ -94,8 +108,9 @@ tildes, montos y columnas.
 1. **Given** un reporte con filtros, **When** pulsa "Descargar CSV", **Then** descarga un archivo
    con las mismas filas y columnas visibles, nombrado con el reporte y la fecha
    (por ejemplo `ingresos_2026-09-29.csv`).
-2. **Given** el archivo descargado, **When** se abre en Excel, **Then** las tildes y la "ñ" se
-   ven correctamente y los montos son numéricos.
+2. **Given** el archivo descargado, **When** se abre en Excel con configuración regional en
+   español, **Then** cada dato queda en su columna, las tildes y la "ñ" se ven correctamente y
+   los montos y porcentajes son numéricos.
 3. **Given** un reporte sin datos, **When** descarga, **Then** obtiene un archivo solo con
    encabezados.
 
@@ -105,7 +120,8 @@ tildes, montos y columnas.
 
 - Un evento sin ventas aparece en ocupación con 0 % y no aparece en ingresos.
 - Rango de fechas mayor a 1 año: se permite, pero se advierte que puede tardar más.
-- Nombres de evento con comas, comillas o saltos de línea: se escapan correctamente en el CSV.
+- Nombres de evento con punto y coma, comillas o saltos de línea: se encierran entre comillas
+  y se escapan correctamente en el CSV.
 - Compras de usuarios desactivados: cuentan normalmente.
 - Un Cliente intenta abrir un reporte o su descarga: "Acceso denegado".
 - Borradores nunca aparecen (no tienen ventas ni son públicos).
@@ -124,9 +140,12 @@ tildes, montos y columnas.
 - **FR-006**: Boletos de eventos cancelados MUST excluirse de ocupación vigente e ingresos
   vigentes y mostrarse por separado.
 - **FR-007**: El reporte por categoría MUST mostrar eventos con ventas, boletos, ingresos y
-  porcentaje del total por categoría para un rango de fechas de compra.
+  porcentaje del total por categoría para un rango de fechas de compra, considerando solo
+  ventas vigentes; las de eventos cancelados MUST mostrarse en una fila aparte.
 - **FR-008**: Cada reporte MUST poder descargarse en CSV con los filtros aplicados, compatible
-  con Excel (tildes correctas y separación de columnas reconocida).
+  con Excel en español: separador punto y coma, codificación UTF-8 con BOM, montos como
+  enteros sin símbolo ni separador de miles (25000), porcentajes con coma decimal (45,5) y
+  fechas en formato yyyy-MM-dd.
 - **FR-009**: El rango de fechas MUST validarse (inicio ≤ fin).
 - **FR-010**: Los montos MUST mostrarse en formato de colones y los porcentajes con un decimal.
 

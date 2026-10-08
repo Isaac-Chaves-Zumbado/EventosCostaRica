@@ -8,6 +8,17 @@
 
 **Input**: User description: "Página de inicio con la lista de próximos eventos publicados (búsqueda por nombre o lugar, filtro por categoría, paginación de 12, orden por fecha, insignia Agotado), accesible también sin sesión, y pantalla de detalle del evento con fecha, lugar, banner, zonas y precios, disponibilidad o vendido, y acceso a la compra."
 
+## Clarifications
+
+### Session 2026-10-07
+
+- Q: ¿Qué ve quien abre el detalle de un evento cancelado? → A: Cualquier persona ve el detalle
+  en solo lectura con la insignia "Cancelado" y sin botón de compra; borradores, eliminados e
+  inexistentes siguen respondiendo "Evento no disponible".
+- Q: ¿El detalle incluye un mapa de asientos de solo lectura o basta el conteo por zona? → A:
+  Basta el conteo (disponibles por zona y total); el mapa de asientos existe solo en la compra
+  de boletos (spec 005).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Ver próximos eventos (Priority: P1)
@@ -80,14 +91,19 @@ cantidad de asientos disponibles por zona.
    iniciar sesión o registrarse y, al hacerlo, vuelve a la compra de ese evento.
 5. **Given** un evento reprogramado, **When** se ve el detalle, **Then** se indica "Reprogramado"
    junto con la fecha y/o lugar originales.
+6. **Given** un evento cancelado, **When** se abre su detalle (por ejemplo, desde "Mis
+   boletos"), **Then** se muestra su información en solo lectura con la insignia "Cancelado" y
+   sin botón de compra.
 
 ---
 
 ### Edge Cases
 
-- Se abre el detalle de un evento en borrador, cancelado, eliminado o inexistente (por ejemplo,
-  desde un enlace viejo): se muestra "Evento no disponible" sin revelar información; un
-  administrador sí puede previsualizar borradores.
+- Se abre el detalle de un evento en borrador, eliminado o inexistente (por ejemplo, desde un
+  enlace viejo): se muestra "Evento no disponible" sin revelar información; un administrador
+  sí puede previsualizar borradores.
+- Se abre el detalle de un evento cancelado: se muestra la información con la insignia
+  "Cancelado" y sin botón de compra.
 - Se abre el detalle de un evento finalizado: se muestra la información con la insignia
   "Finalizado" y sin botón de compra.
 - El evento se agota o se cancela mientras la persona está viendo el detalle: al intentar
@@ -111,11 +127,12 @@ cantidad de asientos disponibles por zona.
 - **FR-005**: El detalle MUST mostrar banner, nombre, descripción, categoría, fecha y hora, lugar,
   zonas con precio vigente, disponibles por zona y disponibles totales sobre la capacidad.
 - **FR-006**: El detalle MUST indicar claramente si el evento está vendido (Agotado),
-  finalizado o disponible, y mostrar "Comprar boletos" solo si admite ventas.
+  finalizado, cancelado o disponible, y mostrar "Comprar boletos" solo si admite ventas.
 - **FR-007**: El sistema MUST exigir inicio de sesión para comprar y devolver a la persona a la
   compra del evento tras iniciar sesión o registrarse.
-- **FR-008**: Eventos en borrador, cancelados o inexistentes MUST responder "Evento no
-  disponible" al público.
+- **FR-008**: Eventos en borrador, eliminados o inexistentes MUST responder "Evento no
+  disponible" al público. Los eventos cancelados MUST NOT aparecer en la cartelera, pero su
+  detalle MUST mostrarse en solo lectura con la insignia "Cancelado".
 - **FR-009**: Fechas MUST mostrarse en formato de Costa Rica (por ejemplo, "sáb 14/11/2026,
   8:00 p. m.") y montos en colones (₡25.000).
 - **FR-010**: Las páginas MUST ser utilizables en celular y computadora, con textos
@@ -135,11 +152,14 @@ cantidad de asientos disponibles por zona.
 - **SC-002**: La cartelera y el detalle cargan en menos de 2 segundos con 100 eventos
   registrados.
 - **SC-003**: El 100 % de los eventos agotados se muestran como "Agotado" y sin botón de compra.
-- **SC-004**: El 0 % de borradores o cancelados son visibles para el público.
+- **SC-004**: El 0 % de borradores o eliminados son visibles para el público y el 0 % de los
+  cancelados aparecen en la cartelera.
 
 ## Assumptions
 
 - El orden por fecha más cercana es suficiente; no se requieren otros criterios de orden.
 - No hay mapa geográfico ni filtros por precio o rango de fechas en la cartelera.
+- El detalle no muestra el mapa de asientos; la distribución asiento por asiento se ve en la
+  pantalla de compra (spec 005), a la que se avanza con "Comprar boletos".
 - La disponibilidad mostrada es la del momento de cargar la página; la garantía final se da al
   confirmar la compra (spec 005).
