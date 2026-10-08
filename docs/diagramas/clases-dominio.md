@@ -307,6 +307,16 @@ classDiagram
     IServicioCompras ..> IRepositorioEventos
     IServicioCompras ..> IGeneradorCodigoCompra
     IServicioCompras ..> IUnidadDeTrabajo
+    class IRepositorioMisBoletos {
+        <<interface>>
+        +ListarAsync(usuarioId, pestana, pagina, ahora, ct)
+        +TieneComprasAsync(usuarioId, ct) bool
+    }
+    class IServicioMisBoletos {
+        <<interface>>
+        +ObtenerAsync(usuarioId, filtro, ct) Respuesta~MisBoletosDto~
+    }
+    IServicioMisBoletos ..> IRepositorioMisBoletos
     IServicioAdministracionUsuarios ..> IRepositorioUsuarios
     IServicioAdministracionUsuarios ..> IServicioIdentidad
     IServicioAdministracionUsuarios ..> IUnidadDeTrabajo
