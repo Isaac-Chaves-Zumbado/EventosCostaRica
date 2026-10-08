@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@(ViewData["Title"] is string titulo ? $"{titulo} · " : "")Eventos Costa Rica</title>
+    <script>
+        (function () {
+            try {
+                var tema = localStorage.getItem('tema');
+                if (!tema) { tema = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; }
+                document.documentElement.setAttribute('data-theme', tema);
+            } catch (e) { }
+        })();
+    </script>
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    <link rel="icon" href="~/favicon.ico" />
+    <style>[x-cloak] { display: none !important; }</style>
+    <script defer src="~/lib/alpinejs/alpine.min.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Head", required: false)
+</head>
+<body class="min-h-screen flex flex-col bg-base-200 text-base-content">
+    <partial name="_Menu" />
+    <main class="flex-1 w-full max-w-6xl mx-auto px-4 py-6">
+        <partial name="_Toasts" />
+        @RenderBody()
+    </main>
+    <footer class="footer footer-center p-4 bg-base-300 text-base-content text-sm">
+        <p>Eventos Costa Rica · Proyecto SC-701 Programación Avanzada · Universidad Fidélitas</p>
+    </footer>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

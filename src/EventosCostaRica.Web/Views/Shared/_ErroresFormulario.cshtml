@@ -1,0 +1,14 @@
+@{
+    var errores = ViewData.ModelState[string.Empty]?.Errors;
+}
+@if (errores is { Count: > 0 })
+{
+    <div role="alert" class="alert alert-error mb-4">
+        <ul>
+            @foreach (var error in errores)
+            {
+                <li>@error.ErrorMessage</li>
+            }
+        </ul>
+    </div>
+}
