@@ -149,7 +149,7 @@ flowchart TD
 flowchart TD
     S([🏠 Inicio: próximos eventos]) --> BF[🔍 Buscar / filtrar por categoría]
     BF --> D[📄 Abrir detalle del evento]
-    D --> AG{¿Agotado, finalizado<br/>o no disponible?}
+    D --> AG{¿Agotado, finalizado,<br/>cancelado o no disponible?}
     AG -->|Sí| NO([⛔ Sin botón de compra])
     AG -->|No| CB[🎫 Comprar boletos]
     CB --> SES{👤 ¿Tiene sesión?}
