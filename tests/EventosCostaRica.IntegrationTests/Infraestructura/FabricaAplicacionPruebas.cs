@@ -44,6 +44,9 @@ public class FabricaAplicacionPruebas : WebApplicationFactory<Program>
         ["DatosDemo:Habilitado"] = "false",
     };
 
+    /// <summary>Reemplazos de servicios para una prueba (se aplican al crear el servidor).</summary>
+    public Action<IServiceCollection>? ServiciosAdicionales { get; set; }
+
     /// <summary>Crea un cliente HTTPS que maneja cookies y no sigue redirecciones.</summary>
     /// <returns>Cliente de pruebas.</returns>
     public ClientePruebas CrearCliente() =>
@@ -114,6 +117,7 @@ public class FabricaAplicacionPruebas : WebApplicationFactory<Program>
             ConfigurarBaseDatos(services);
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Tiempo);
+            ServiciosAdicionales?.Invoke(services);
         });
     }
 

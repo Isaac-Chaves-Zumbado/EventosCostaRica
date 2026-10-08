@@ -23,7 +23,7 @@ Requiere 001 (Foundational, US1) y 003 (Phase 2 y US2 para tener eventos publica
 
 ## Phase 1: Setup
 
-- [ ] T001 Crear la rama `feature/004-cartelera-detalle` desde `dev`; verificar que existen eventos publicados (datos demo de 003 T059 o creados a mano)
+- [X] T001 Crear la rama `feature/004-cartelera-detalle` desde `dev`; verificar que existen eventos publicados (datos demo de 003 T059 o creados a mano)
 
 ---
 
@@ -31,15 +31,15 @@ Requiere 001 (Foundational, US1) y 003 (Phase 2 y US2 para tener eventos publica
 
 **Purpose**: formatos de Costa Rica, contratos de lectura y controlador público
 
-- [ ] T002 [P] Crear `FormatoCostaRica` en `src/EventosCostaRica.Application/Comun/FormatoCostaRica.cs`:
+- [X] T002 [P] Crear `FormatoCostaRica` en `src/EventosCostaRica.Application/Comun/FormatoCostaRica.cs`:
   - `Fecha(DateTime)` → "sáb 14/11/2026, 8:00 p. m." (cultura `es-CR`, formato `ddd dd/MM/yyyy, h:mm tt`, sin punto final en el día).
   - `Colones(int)` → "₡25.000" (`NumberGroupSeparator="."`, 0 decimales).
   - `Porcentaje(decimal)` → "45,5 %".
-- [ ] T003 [P] Prueba unitaria `FormatoCostaRicaPruebas` con las cadenas exactas (incluye 12:00 p. m., ₡0, ₡5.000.000 y 100 %) en `tests/EventosCostaRica.UnitTests/Application/FormatoCostaRicaPruebas.cs`
-- [ ] T004 [P] Crear los DTOs `FiltroCarteleraDto`, `EventoTarjetaDto`, `CategoriaOpcionDto`, `CarteleraDto`, `EventoDetallePublicoDto` y `ZonaDisponibilidadDto` según data-model.md en `src/EventosCostaRica.Application/Cartelera/Dtos/`
-- [ ] T005 [P] Crear `IRepositorioCartelera` (contracts/servicios.md) en `src/EventosCostaRica.Application/Abstracciones/IRepositorioCartelera.cs` e `IServicioCartelera` en `src/EventosCostaRica.Application/Cartelera/IServicioCartelera.cs`, con `///`
-- [ ] T006 Reemplazar el `CarteleraController` temporal de 001 (T065) por uno que hereda de `ControladorBase` con `[AllowAnonymous]` e inyecta `IServicioCartelera`, en `src/EventosCostaRica.Web/Controllers/CarteleraController.cs`
-- [ ] T007 [P] Crear el helper Razor `@inject` o las extensiones de vista que exponen `FormatoCostaRica` a las vistas y el parcial `_ImagenBanner.cshtml` (`alt="Banner de {nombre}"`, `loading="lazy"`, `onerror` → `/img/banner-generico.webp`) en `src/EventosCostaRica.Web/Views/Shared/`
+- [X] T003 [P] Prueba unitaria `FormatoCostaRicaPruebas` con las cadenas exactas (incluye 12:00 p. m., ₡0, ₡5.000.000 y 100 %) en `tests/EventosCostaRica.UnitTests/Application/FormatoCostaRicaPruebas.cs`
+- [X] T004 [P] Crear los DTOs `FiltroCarteleraDto`, `EventoTarjetaDto`, `CategoriaOpcionDto`, `CarteleraDto`, `EventoDetallePublicoDto` y `ZonaDisponibilidadDto` según data-model.md en `src/EventosCostaRica.Application/Cartelera/Dtos/`
+- [X] T005 [P] Crear `IRepositorioCartelera` (contracts/servicios.md) en `src/EventosCostaRica.Application/Abstracciones/IRepositorioCartelera.cs` e `IServicioCartelera` en `src/EventosCostaRica.Application/Cartelera/IServicioCartelera.cs`, con `///`
+- [X] T006 Reemplazar el `CarteleraController` temporal de 001 (T065) por uno que hereda de `ControladorBase` con `[AllowAnonymous]` e inyecta `IServicioCartelera`, en `src/EventosCostaRica.Web/Controllers/CarteleraController.cs`
+- [X] T007 [P] Crear el helper Razor `@inject` o las extensiones de vista que exponen `FormatoCostaRica` a las vistas y el parcial `_ImagenBanner.cshtml` (`alt="Banner de {nombre}"`, `loading="lazy"`, `onerror` → `/img/banner-generico.webp`) en `src/EventosCostaRica.Web/Views/Shared/`
 
 **Checkpoint**: formatos probados y controlador público listo.
 
@@ -53,22 +53,22 @@ Requiere 001 (Foundational, US1) y 003 (Phase 2 y US2 para tener eventos publica
 
 ### Tests for User Story 1
 
-- [ ] T008 [P] [US1] Prueba de integración `CarteleraPruebas` en `tests/EventosCostaRica.IntegrationTests/Persistencia/CarteleraPruebas.cs`:
+- [X] T008 [P] [US1] Prueba de integración `CarteleraPruebas` en `tests/EventosCostaRica.IntegrationTests/Persistencia/CarteleraPruebas.cs`:
   - Excluye borradores, cancelados, eliminados y eventos con `FechaInicio <= ahora`.
   - Incluye los agotados con `Agotado = true`.
   - `PrecioDesde` = precio mínimo de las zonas.
   - Orden por fecha ascendente, 12 por página y página fuera de rango ajustada.
-- [ ] T009 [P] [US1] Prueba unitaria `ServicioCarteleraPruebas.ObtenerCarteleraAsync` (200 con lista vacía; con US2, filtro inválido → 400 con cartelera sin filtros) en `tests/EventosCostaRica.UnitTests/Application/ServicioCarteleraPruebas.cs`
+- [X] T009 [P] [US1] Prueba unitaria `ServicioCarteleraPruebas.ObtenerCarteleraAsync` (200 con lista vacía; con US2, filtro inválido → 400 con cartelera sin filtros) en `tests/EventosCostaRica.UnitTests/Application/ServicioCarteleraPruebas.cs`
 
 ### Implementation for User Story 1
 
-- [ ] T010 [US1] Implementar `RepositorioCartelera.ListarProximosAsync(filtro, ahora)` en `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/RepositorioCartelera.cs`:
+- [X] T010 [US1] Implementar `RepositorioCartelera.ListarProximosAsync(filtro, ahora)` en `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/RepositorioCartelera.cs`:
   - Condiciones: `Publicado`, `FechaInicio > ahora`; orden ascendente; 12 por página.
   - `ProjectTo<EventoTarjetaDto>` con el perfil `PerfilMapeoCartelera` en `src/EventosCostaRica.Application/Cartelera/PerfilMapeoCartelera.cs` (`PrecioDesde` = `Zonas.Min(Precio)`).
   - Vendidos con `IConsultaVentas.ContarPorEventosAsync(ids)` (0 hasta que exista 005); `Agotado` = vendidos ≥ `Filas*AsientosPorFila`.
-- [ ] T011 [US1] Implementar `ServicioCartelera.ObtenerCarteleraAsync` (`Pagina` ≥1, consulta y arma `CarteleraDto`; US2 agrega el validador completo y la normalización del texto) y registrarlo en DI, en `src/EventosCostaRica.Application/Cartelera/ServicioCartelera.cs`
-- [ ] T012 [US1] Implementar la acción `Index` GET `/` (`?texto=&categoriaId=&pagina=`) en `src/EventosCostaRica.Web/Controllers/CarteleraController.cs`
-- [ ] T013 [P] [US1] Crear `Views/Cartelera/_TarjetaEvento.cshtml` (`card` de daisyUI: banner, nombre, "sáb 14/11/2026, 8:00 p. m.", lugar, categoría, "Desde ₡X", `badge` "Agotado" o "Reprogramado") e `Index.cshtml` (rejilla de 1 a 4 columnas responsiva, `_Paginacion`, vacío → "No hay eventos próximos por ahora") en `src/EventosCostaRica.Web/Views/Cartelera/`
+- [X] T011 [US1] Implementar `ServicioCartelera.ObtenerCarteleraAsync` (`Pagina` ≥1, consulta y arma `CarteleraDto`; US2 agrega el validador completo y la normalización del texto) y registrarlo en DI, en `src/EventosCostaRica.Application/Cartelera/ServicioCartelera.cs`
+- [X] T012 [US1] Implementar la acción `Index` GET `/` (`?texto=&categoriaId=&pagina=`) en `src/EventosCostaRica.Web/Controllers/CarteleraController.cs`
+- [X] T013 [P] [US1] Crear `Views/Cartelera/_TarjetaEvento.cshtml` (`card` de daisyUI: banner, nombre, "sáb 14/11/2026, 8:00 p. m.", lugar, categoría, "Desde ₡X", `badge` "Agotado" o "Reprogramado") e `Index.cshtml` (rejilla de 1 a 4 columnas responsiva, `_Paginacion`, vacío → "No hay eventos próximos por ahora") en `src/EventosCostaRica.Web/Views/Cartelera/`
 
 **Checkpoint**: la "Página de inicio" del enunciado funciona.
 
@@ -82,13 +82,13 @@ Requiere 001 (Foundational, US1) y 003 (Phase 2 y US2 para tener eventos publica
 
 ### Tests for User Story 2
 
-- [ ] T014 [P] [US2] Prueba de integración `CarteleraFiltrosPruebas` (texto sin tildes ni mayúsculas sobre nombre y lugar, recorte a 100 caracteres, categoría, combinación, y `ListarCategoriasConEventosProximosAsync` solo con categorías que tienen próximos) en `tests/EventosCostaRica.IntegrationTests/Persistencia/CarteleraFiltrosPruebas.cs`
+- [X] T014 [P] [US2] Prueba de integración `CarteleraFiltrosPruebas` (texto sin tildes ni mayúsculas sobre nombre y lugar, recorte a 100 caracteres, categoría, combinación, y `ListarCategoriasConEventosProximosAsync` solo con categorías que tienen próximos) en `tests/EventosCostaRica.IntegrationTests/Persistencia/CarteleraFiltrosPruebas.cs`
 
 ### Implementation for User Story 2
 
-- [ ] T015 [P] [US2] Crear `FiltroCarteleraDtoValidador` (`Pagina` ≥1; `CategoriaId` >0 si viene) y usarlo en `ServicioCartelera`, que además recorta `Texto` a 100 y lo normaliza con `NormalizadorTexto`, en `src/EventosCostaRica.Application/Cartelera/`
-- [ ] T016 [US2] Agregar a `RepositorioCartelera` el filtro `LIKE` sobre `BusquedaNormalizada` (comodines escapados) y por `CategoriaId`, e implementar `ListarCategoriasConEventosProximosAsync(ahora)` (`DISTINCT` con las mismas condiciones), en `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/RepositorioCartelera.cs`
-- [ ] T017 [US2] Agregar a `Views/Cartelera/Index.cshtml` el formulario GET de búsqueda y el selector de categoría; sin resultados con filtros → "No se encontraron eventos" + "Limpiar filtros" (enlace a `/`), en `src/EventosCostaRica.Web/Views/Cartelera/Index.cshtml`
+- [X] T015 [P] [US2] Crear `FiltroCarteleraDtoValidador` (`Pagina` ≥1; `CategoriaId` >0 si viene) y usarlo en `ServicioCartelera`, que además recorta `Texto` a 100 y lo normaliza con `NormalizadorTexto`, en `src/EventosCostaRica.Application/Cartelera/`
+- [X] T016 [US2] Agregar a `RepositorioCartelera` el filtro `LIKE` sobre `BusquedaNormalizada` (comodines escapados) y por `CategoriaId`, e implementar `ListarCategoriasConEventosProximosAsync(ahora)` (`DISTINCT` con las mismas condiciones), en `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/RepositorioCartelera.cs`
+- [X] T017 [US2] Agregar a `Views/Cartelera/Index.cshtml` el formulario GET de búsqueda y el selector de categoría; sin resultados con filtros → "No se encontraron eventos" + "Limpiar filtros" (enlace a `/`), en `src/EventosCostaRica.Web/Views/Cartelera/Index.cshtml`
 
 **Checkpoint**: SC-001 verificable.
 
@@ -102,22 +102,22 @@ Requiere 001 (Foundational, US1) y 003 (Phase 2 y US2 para tener eventos publica
 
 ### Tests for User Story 3
 
-- [ ] T018 [P] [US3] Prueba unitaria `ServicioCarteleraDetallePruebas` (research R4): inexistente o eliminado → 404 para todos; borrador → 404 si no es admin y `EsVistaPrevia` si es admin; cancelado, finalizado o agotado → `AdmiteVentas=false`; publicado abierto → `true`, en `tests/EventosCostaRica.UnitTests/Application/ServicioCarteleraDetallePruebas.cs`
-- [ ] T019 [P] [US3] Prueba de integración `DetalleEventoPruebas` (disponibles por zona = (`FilaFinal - FilaInicial + 1`) × `AsientosPorFila` − boletos de la zona; datos originales en un reprogramado; `/eventos/{id}` como visitante de un borrador → "Evento no disponible") en `tests/EventosCostaRica.IntegrationTests/Web/DetalleEventoPruebas.cs`
+- [X] T018 [P] [US3] Prueba unitaria `ServicioCarteleraDetallePruebas` (research R4): inexistente o eliminado → 404 para todos; borrador → 404 si no es admin y `EsVistaPrevia` si es admin; cancelado, finalizado o agotado → `AdmiteVentas=false`; publicado abierto → `true`, en `tests/EventosCostaRica.UnitTests/Application/ServicioCarteleraDetallePruebas.cs`
+- [X] T019 [P] [US3] Prueba de integración `DetalleEventoPruebas` (disponibles por zona = (`FilaFinal - FilaInicial + 1`) × `AsientosPorFila` − boletos de la zona; datos originales en un reprogramado; `/eventos/{id}` como visitante de un borrador → "Evento no disponible") en `tests/EventosCostaRica.IntegrationTests/Web/DetalleEventoPruebas.cs`
 
 ### Implementation for User Story 3
 
-- [ ] T020 [US3] Implementar `RepositorioCartelera.ObtenerDetalleAsync(id, ahora)` (`ProjectTo<EventoDetallePublicoDto>` con zonas y datos de reprogramación; vendidos por zona con `IConsultaVentas.ContarPorZonaAsync`; disponibles por zona y total; estado con `CalculadoraEstadoEvento`) en `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/RepositorioCartelera.cs`
-- [ ] T021 [US3] Implementar `ServicioCartelera.ObtenerDetalleAsync(id, esAdministrador)` con las reglas de visibilidad de research R4 en `src/EventosCostaRica.Application/Cartelera/ServicioCartelera.cs`
-- [ ] T022 [US3] Implementar la acción `Detalle` GET `/eventos/{id:int}` (`esAdministrador = User.IsInRole(Roles.Administrador)`; 404 → vista "Evento no disponible") en `src/EventosCostaRica.Web/Controllers/CarteleraController.cs`
-- [ ] T023 [P] [US3] Crear `Views/Cartelera/Detalle.cshtml` en `src/EventosCostaRica.Web/Views/Cartelera/`:
+- [X] T020 [US3] Implementar `RepositorioCartelera.ObtenerDetalleAsync(id, ahora)` (`ProjectTo<EventoDetallePublicoDto>` con zonas y datos de reprogramación; vendidos por zona con `IConsultaVentas.ContarPorZonaAsync`; disponibles por zona y total; estado con `CalculadoraEstadoEvento`) en `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/RepositorioCartelera.cs`
+- [X] T021 [US3] Implementar `ServicioCartelera.ObtenerDetalleAsync(id, esAdministrador)` con las reglas de visibilidad de research R4 en `src/EventosCostaRica.Application/Cartelera/ServicioCartelera.cs`
+- [X] T022 [US3] Implementar la acción `Detalle` GET `/eventos/{id:int}` (`esAdministrador = User.IsInRole(Roles.Administrador)`; 404 → vista "Evento no disponible") en `src/EventosCostaRica.Web/Controllers/CarteleraController.cs`
+- [X] T023 [P] [US3] Crear `Views/Cartelera/Detalle.cshtml` en `src/EventosCostaRica.Web/Views/Cartelera/`:
   - Banner grande, nombre, descripción, categoría, fecha y lugar.
   - "Reprogramado" con la fecha y el lugar originales.
   - Tabla de zonas (nombre, filas "A–B", precio, disponibles/capacidad) y total disponible.
   - Insignias "Agotado", "Finalizado", "Cancelado" o "Vista previa".
   - Botón "Comprar boletos" → `/compras/eventos/{id}` solo si `AdmiteVentas`.
   - Crear también `NoDisponible.cshtml` ("Evento no disponible").
-- [ ] T024 [US3] Asegurar que `Views/Cuenta/IniciarSesion.cshtml` y `Registrarse.cshtml` conservan `returnUrl` entre sí, para que el visitante que pulsa "Comprar boletos" vuelva a `/compras/eventos/{id}` tras registrarse (FR-007), en `src/EventosCostaRica.Web/Views/Cuenta/`
+- [X] T024 [US3] Asegurar que `Views/Cuenta/IniciarSesion.cshtml` y `Registrarse.cshtml` conservan `returnUrl` entre sí, para que el visitante que pulsa "Comprar boletos" vuelva a `/compras/eventos/{id}` tras registrarse (FR-007), en `src/EventosCostaRica.Web/Views/Cuenta/`
 
 **Checkpoint**: la "Pantalla de Detalle de Evento" del enunciado funciona (SC-003, SC-004).
 
@@ -125,9 +125,9 @@ Requiere 001 (Foundational, US1) y 003 (Phase 2 y US2 para tener eventos publica
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T025 [P] Revisar accesibilidad (`alt`, contraste en modo claro y oscuro, foco visible) y responsividad a 360 px de cartelera y detalle
-- [ ] T026 [P] Medir con 100 eventos sembrados que cartelera y detalle responden en menos de 2 s (SC-002); registrar el resultado en `specs/004-cartelera-detalle/quickstart.md`
-- [ ] T027 Ejecutar `dotnet build` sin warnings y `dotnet test`; validar los 12 escenarios de `quickstart.md`
+- [X] T025 [P] Revisar accesibilidad (`alt`, contraste en modo claro y oscuro, foco visible) y responsividad a 360 px de cartelera y detalle
+- [X] T026 [P] Medir con 100 eventos sembrados que cartelera y detalle responden en menos de 2 s (SC-002); registrar el resultado en `specs/004-cartelera-detalle/quickstart.md`
+- [X] T027 Ejecutar `dotnet build` sin warnings y `dotnet test`; validar los 12 escenarios de `quickstart.md`
 
 ---
 
