@@ -42,7 +42,7 @@ máximo (SC-005)
 | Principio / sección | Cumplimiento | Estado |
 |---|---|---|
 | I. Clean Architecture | `ComprasController` delgado → `IServicioCompras`; `IRepositorioCompras`, `IGeneradorCodigoCompra` e `IUnidadDeTrabajo` como abstracciones | ✅ |
-| I. AutoMapper | `PerfilMapeoCompras` (`Compra` → `CompraConfirmadaDto`; las líneas del resumen se calculan) | ✅ |
+| I. AutoMapper | `PerfilMapeoCompras` (`Compra` → `CompraConfirmadaDto`; `ProjectTo<ComprobanteDto>` vía las navegaciones `Compra.Evento` y `Boleto.Zona`; `Evento` → `MapaAsientosDto`); las líneas del resumen se calculan | ✅ |
 | II. `Respuesta<T>` | Los 5 métodos; conflicto → 409 con `ConflictoCompraDto`; comprobante ajeno → 404 | ✅ |
 | II. Reglas en Domain | `Compra.Crear` asigna zona y precio por fila, valida rango, repetidos, vendidos y estado del evento | ✅ |
 | III. Integridad | **Índice único (`EventoId`, `Fila`, `Numero`) + compra en transacción**; disponibilidad validada al confirmar; choque → 409 con los asientos; boletos nunca se borran | ✅ |

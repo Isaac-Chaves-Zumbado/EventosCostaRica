@@ -24,7 +24,7 @@ Requiere 001 (Foundational, US1), 003 (Phase 2), 004 (T002 `FormatoCostaRica`, U
 
 ## Phase 1: Setup
 
-- [ ] T001 Crear la rama `feature/006-mis-boletos` desde `dev`; verificar que existen compras demo (005 T039)
+- [ ] T001 Crear la rama `feature/006-mis-boletos` desde `dev`; verificar que existen compras demo (005 T040)
 
 ---
 

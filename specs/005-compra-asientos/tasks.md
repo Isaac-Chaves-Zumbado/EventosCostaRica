@@ -35,7 +35,7 @@ Requiere 001 (Foundational, US1) y 003 (Phase 2 y US2 para tener eventos publica
 **⚠️ CRITICAL**: ninguna historia de 005, 006 o 007 empieza antes de cerrar esta fase
 
 - [ ] T002 [P] Crear `readonly record struct PosicionAsiento(int Fila, int Numero)` con `ToString()` → "B-4" (usa `FilaHelper`) y `static Resultado<PosicionAsiento> Parsear(string)` en `src/EventosCostaRica.Domain/Compras/PosicionAsiento.cs`
-- [ ] T003 [P] Crear `Boleto` (`CompraId`, `EventoId`, `ZonaId`, `Fila` 1–10, `Numero` 1–10, `PrecioPagado` "Precio de la zona al confirmar; nunca cambia") y `Compra` (`Codigo` (12) "ECR- + 8 de 23456789ABCDEFGHJKMNPQRSTUVWXYZ; único", `CompradorId`, `EventoId`, `FechaCompra`, `Total` "Suma de PrecioPagado", `TokenIdempotencia`, `Boletos`) con setters privados en `src/EventosCostaRica.Domain/Compras/`
+- [ ] T003 [P] Crear `Boleto` (`CompraId`, `EventoId`, `ZonaId`, `Fila` 1–10, `Numero` 1–10, `PrecioPagado` "Precio de la zona al confirmar; nunca cambia") y `Compra` (`Codigo` (12) "ECR- + 8 de 23456789ABCDEFGHJKMNPQRSTUVWXYZ; único", `CompradorId`, `EventoId`, `FechaCompra`, `Total` "Suma de PrecioPagado", `TokenIdempotencia`, `Boletos`) con setters privados y las navegaciones de solo lectura `Compra.Evento` y `Boleto.Zona` en `src/EventosCostaRica.Domain/Compras/`
 - [ ] T004 [P] Prueba unitaria de `PosicionAsiento` ("A-1", "J-10", "K-1" inválido, "A-0" inválido, texto basura) en `tests/EventosCostaRica.UnitTests/Domain/PosicionAsientoPruebas.cs`
 - [ ] T005 Crear `CompraConfiguracion` y `BoletoConfiguracion` en `src/EventosCostaRica.Infrastructure/Persistencia/Configuraciones/`:
   - `Boletos`: **UNIQUE (`EventoId`, `Fila`, `Numero`)**, INDEX (`CompraId`) e INDEX (`ZonaId`).
@@ -43,7 +43,7 @@ Requiere 001 (Foundational, US1) y 003 (Phase 2 y US2 para tener eventos publica
   - Todas las FK con `Restrict`, incluida `CompradorId` → `AspNetUsers`.
 - [ ] T006 Agregar los `DbSet` `Compras` y `Boletos` a `AppDbContext` y generar la migración `AgregarComprasYBoletos` en `src/EventosCostaRica.Infrastructure/Persistencia/`
 - [ ] T007 [P] Prueba de integración **obligatoria** `UnicidadAsientosPruebas`: insertar directamente dos boletos con el mismo (`EventoId`, `Fila`, `Numero`) lanza la violación del índice único; el mismo asiento en otro evento sí se permite, en `tests/EventosCostaRica.IntegrationTests/Persistencia/UnicidadAsientosPruebas.cs`
-- [ ] T008 Reemplazar la implementación provisional de `ConsultaVentas.ContarBoletosAsync` (003 T011) por `COUNT` sobre `Boletos` y cambiar los vendidos de `RepositorioEventos` (003 T035) y `RepositorioCartelera` (004 T010/T020) a subconsultas reales sobre `Boletos`, en `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/`
+- [ ] T008 Reemplazar la implementación provisional de `ConsultaVentas` (003 T011): `ContarBoletosAsync` con `COUNT`, y `ContarPorEventosAsync` y `ContarPorZonaAsync` con `GROUP BY` sobre `Boletos`; así `RepositorioEventos` (003 T035) y `RepositorioCartelera` (004 T010/T020) muestran ventas reales y el filtro "Agotado" de 003 usa la subconsulta real, en `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/ConsultaVentas.cs`
 - [ ] T009 [P] Crear `IGeneradorCodigoCompra` en `src/EventosCostaRica.Application/Abstracciones/IGeneradorCodigoCompra.cs` y `GeneradorCodigoCompra` (`"ECR-" + RandomNumberGenerator.GetString("23456789ABCDEFGHJKMNPQRSTUVWXYZ", 8)`) en `src/EventosCostaRica.Infrastructure/Compras/GeneradorCodigoCompra.cs`; registrarlo en DI
 - [ ] T010 [P] Prueba unitaria de `GeneradorCodigoCompra` (formato `^ECR-[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{8}$` y sin repetidos en 10.000 códigos) en `tests/EventosCostaRica.UnitTests/Application/GeneradorCodigoCompraPruebas.cs`
 - [ ] T011 Crear `IRepositorioCompras : IRepositorio<Compra>` (contracts/servicios.md) en `src/EventosCostaRica.Application/Abstracciones/IRepositorioCompras.cs` y `RepositorioCompras` con `ObtenerAsientosVendidosAsync(eventoId)` (`HashSet<PosicionAsiento>` con `AsNoTracking`) en `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/RepositorioCompras.cs`
@@ -111,13 +111,14 @@ Requiere 001 (Foundational, US1) y 003 (Phase 2 y US2 para tener eventos publica
   - Reenviar el mismo POST no duplica la compra.
   - Comprobante de otro usuario → 404 "Compra no encontrada".
   - Al vender el último asiento, el evento figura como Agotado.
+- [ ] T024 [P] [US2] Prueba unitaria `ServicioComprasResumenComprobantePruebas`: `PrepararResumenAsync` → 200 con líneas, zona, precio, total y `TokenCompra` nuevo; 400 sin asientos; 404 evento inexistente. `ObtenerComprobanteAsync` → 200 propio y 404 "Compra no encontrada" si no existe o es ajeno. En `tests/EventosCostaRica.UnitTests/Application/ServicioComprasResumenComprobantePruebas.cs`
 
 ### Implementation for User Story 2
 
-- [ ] T024 [US2] Implementar `static Resultado<Compra> Crear(evento, compradorId, asientos, vendidos, codigo, token, ahora)` con las reglas de data-model.md en `src/EventosCostaRica.Domain/Compras/Compra.cs`
-- [ ] T025 [P] [US2] Crear `SeleccionAsientosDtoValidador` (al menos un asiento, sin repetidos, formato "A-1") y `ConfirmarCompraDtoValidador` (lo mismo más `TokenCompra` no vacío y `PreciosZonaMostrados` presentes) en `src/EventosCostaRica.Application/Compras/Validadores/`
-- [ ] T026 [US2] Implementar `ServicioCompras.PrepararResumenAsync`: validar → cargar el evento → verificar estado y asientos dentro de la distribución → calcular líneas, zona, precio, cantidad y total → `PreciosZona` → `TokenCompra = Guid.NewGuid()` → 200, en `src/EventosCostaRica.Application/Compras/ServicioCompras.cs`
-- [ ] T027 [US2] Implementar `ServicioCompras.ConfirmarCompraAsync` (camino feliz e idempotencia) en `src/EventosCostaRica.Application/Compras/ServicioCompras.cs`:
+- [ ] T025 [US2] Implementar `static Resultado<Compra> Crear(evento, compradorId, asientos, vendidos, codigo, token, ahora)` con las reglas de data-model.md en `src/EventosCostaRica.Domain/Compras/Compra.cs`
+- [ ] T026 [P] [US2] Crear `SeleccionAsientosDtoValidador` (al menos un asiento, sin repetidos, formato "A-1") y `ConfirmarCompraDtoValidador` (lo mismo más `TokenCompra` no vacío y `PreciosZonaMostrados` presentes) en `src/EventosCostaRica.Application/Compras/Validadores/`
+- [ ] T027 [US2] Implementar `ServicioCompras.PrepararResumenAsync`: validar → cargar el evento → verificar estado y asientos dentro de la distribución → calcular líneas, zona, precio, cantidad y total → `PreciosZona` → `TokenCompra = Guid.NewGuid()` → 200, en `src/EventosCostaRica.Application/Compras/ServicioCompras.cs`
+- [ ] T028 [US2] Implementar `ServicioCompras.ConfirmarCompraAsync` (camino feliz e idempotencia) en `src/EventosCostaRica.Application/Compras/ServicioCompras.cs`:
   1. Validar.
   2. `ObtenerPorTokenAsync` → si ya existe, 200 con el mismo código.
   3. `IniciarTransaccionAsync`.
@@ -125,9 +126,9 @@ Requiere 001 (Foundational, US1) y 003 (Phase 2 y US2 para tener eventos publica
   5. `Compra.Crear` con el código de `IGeneradorCodigoCompra`.
   6. Guardar (ante una violación del UNIQUE de `Codigo`, regenerar hasta 3 veces).
   7. `ConfirmarAsync` → 200 `CompraConfirmadaDto`.
-- [ ] T028 [US2] Implementar `RepositorioCompras.ObtenerPorTokenAsync` y `ObtenerComprobanteAsync(codigo, compradorId)` (proyección con evento, estado derivado y boletos con zona) y `ServicioCompras.ObtenerComprobanteAsync` (404 "Compra no encontrada" si no existe o es ajena), en `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/RepositorioCompras.cs` y `src/EventosCostaRica.Application/Compras/ServicioCompras.cs`
-- [ ] T029 [US2] Agregar las acciones `Resumen` POST, `Confirmar` POST (éxito → `TempData["CompraNueva"]` + `RedirectToAction(Comprobante)`) y `Comprobante` GET (`/compras/{codigo}`) en `src/EventosCostaRica.Web/Controllers/ComprasController.cs`
-- [ ] T030 [P] [US2] Crear `Views/Compras/Resumen.cshtml` (evento, fecha, lugar, tabla de asientos, zona y precio, cantidad, total; campos ocultos `asientos`, `preciosZona[zonaId]` y `tokenCompra`; "Confirmar compra" se deshabilita al enviar con Alpine; "Volver a elegir asientos" → mapa con `?seleccion=`) y `Comprobante.cshtml` ("¡Compra realizada!" si viene de confirmar; código, fecha de compra, evento, fecha, lugar, asientos, total y enlace a "Mis boletos") en `src/EventosCostaRica.Web/Views/Compras/`
+- [ ] T029 [US2] Implementar `RepositorioCompras.ObtenerPorTokenAsync` y `ObtenerComprobanteAsync(codigo, compradorId)` (`ProjectTo<ComprobanteDto>` con `PerfilMapeoCompras` vía `Compra.Evento` y `Boleto.Zona`, estado derivado del evento) y `ServicioCompras.ObtenerComprobanteAsync` (404 "Compra no encontrada" si no existe o es ajena), en `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/RepositorioCompras.cs` y `src/EventosCostaRica.Application/Compras/ServicioCompras.cs`
+- [ ] T030 [US2] Agregar las acciones `Resumen` POST, `Confirmar` POST (éxito → `TempData["CompraNueva"]` + `RedirectToAction(Comprobante)`) y `Comprobante` GET (`/compras/{codigo}`) en `src/EventosCostaRica.Web/Controllers/ComprasController.cs`
+- [ ] T031 [P] [US2] Crear `Views/Compras/Resumen.cshtml` (evento, fecha, lugar, tabla de asientos, zona y precio, cantidad, total; campos ocultos `asientos`, `preciosZona[zonaId]` y `tokenCompra`; "Confirmar compra" se deshabilita al enviar con Alpine; "Volver a elegir asientos" → mapa con `?seleccion=`) y `Comprobante.cshtml` ("¡Compra realizada!" si viene de confirmar; código, fecha de compra, evento, fecha, lugar, asientos, total y enlace a "Mis boletos") en `src/EventosCostaRica.Web/Views/Compras/`
 
 **Checkpoint**: "comprarlos" del enunciado (FR-004, FR-009, FR-010, FR-014; SC-003).
 
@@ -141,17 +142,17 @@ Requiere 001 (Foundational, US1) y 003 (Phase 2 y US2 para tener eventos publica
 
 ### Tests for User Story 3
 
-- [ ] T031 [P] [US3] Prueba de integración **obligatoria** `CompraConcurrentePruebas`: SQLite en archivo temporal y 10 tareas paralelas, cada una con su propio scope de DI, que confirman el mismo asiento → exactamente 1 boleto y 9 respuestas 409 `AsientosNoDisponibles` (SC-002), en `tests/EventosCostaRica.IntegrationTests/Persistencia/CompraConcurrentePruebas.cs`
-- [ ] T032 [P] [US3] Prueba unitaria `ServicioComprasConflictoPruebas`: asientos vendidos → 409 con `AsientosNoDisponibles = [B-4, B-5]` y `SeleccionRestante`; precio de zona distinto → 409 `PreciosCambiados` con `ResumenActualizado`; el conflicto de asientos tiene prioridad sobre el de precio, en `tests/EventosCostaRica.UnitTests/Application/ServicioComprasConflictoPruebas.cs`
+- [ ] T032 [P] [US3] Prueba de integración **obligatoria** `CompraConcurrentePruebas`: SQLite en archivo temporal y 10 tareas paralelas, cada una con su propio scope de DI, que confirman el mismo asiento → exactamente 1 boleto y 9 respuestas 409 `AsientosNoDisponibles` (SC-002), en `tests/EventosCostaRica.IntegrationTests/Persistencia/CompraConcurrentePruebas.cs`
+- [ ] T033 [P] [US3] Prueba unitaria `ServicioComprasConflictoPruebas`: asientos vendidos → 409 con `AsientosNoDisponibles = [B-4, B-5]` y `SeleccionRestante`; precio de zona distinto → 409 `PreciosCambiados` con `ResumenActualizado`; el conflicto de asientos tiene prioridad sobre el de precio, en `tests/EventosCostaRica.UnitTests/Application/ServicioComprasConflictoPruebas.cs`
 
 ### Implementation for User Story 3
 
-- [ ] T033 [US3] Agregar a `ConfirmarCompraAsync` (y a `PrepararResumenAsync` para los vendidos) los pasos 6 y 7 de research R2:
+- [ ] T034 [US3] Agregar a `ConfirmarCompraAsync` (y a `PrepararResumenAsync` para los vendidos) los pasos 6 y 7 de research R2:
   - Intersección de la selección con los vendidos → 409 `ConflictoCompraDto{AsientosNoDisponibles, SeleccionRestante}` con el mensaje "Estos asientos ya no están disponibles: B-4, B-5".
   - Comparar `PreciosZonaMostrados` con los precios vigentes → 409 `PreciosCambiados` con el resumen recalculado.
   - Traducir `DbUpdateException` por el índice de `Boletos` a 409, recalculando los asientos en conflicto.
   - Archivo: `src/EventosCostaRica.Application/Compras/ServicioCompras.cs` (más un helper `EsViolacionUnica` en Infrastructure detrás de la unidad de trabajo).
-- [ ] T034 [US3] Manejar los 409 en `ComprasController.Confirmar` y `Resumen`: `AsientosNoDisponibles` → `TempData` con el mensaje y `RedirectToAction(Mapa, new { seleccion })`; `PreciosCambiados` → volver a la vista `Resumen` con el resumen actualizado y la alerta "El precio cambió; revisa el nuevo total y confirma de nuevo", en `src/EventosCostaRica.Web/Controllers/ComprasController.cs`
+- [ ] T035 [US3] Manejar los 409 en `ComprasController.Confirmar` y `Resumen`: `AsientosNoDisponibles` → `TempData` con el mensaje y `RedirectToAction(Mapa, new { seleccion })`; `PreciosCambiados` → volver a la vista `Resumen` con el resumen actualizado y la alerta "El precio cambió; revisa el nuevo total y confirma de nuevo", en `src/EventosCostaRica.Web/Controllers/ComprasController.cs`
 
 **Checkpoint**: la regla central se cumple (FR-005 a FR-008; SC-002).
 
@@ -165,7 +166,7 @@ Requiere 001 (Foundational, US1) y 003 (Phase 2 y US2 para tener eventos publica
 
 ### Tests for User Story 4
 
-- [ ] T035 [P] [US4] Prueba de integración `VentaCerradaPruebas` en `tests/EventosCostaRica.IntegrationTests/Web/VentaCerradaPruebas.cs`:
+- [ ] T036 [P] [US4] Prueba de integración `VentaCerradaPruebas` en `tests/EventosCostaRica.IntegrationTests/Web/VentaCerradaPruebas.cs`:
   - Abrir la compra de un finalizado → "La venta de este evento está cerrada".
   - Cancelado o borrador → "El evento ya no está disponible".
   - Agotado → "Evento agotado" con enlace al inicio.
@@ -174,9 +175,9 @@ Requiere 001 (Foundational, US1) y 003 (Phase 2 y US2 para tener eventos publica
 
 ### Implementation for User Story 4
 
-- [ ] T036 [US4] Completar `ConfirmarCompraAsync` con las ramas 3-5 de research R2: estado del evento → 400 con su mensaje; usuario inactivo (vía `IRepositorioUsuarios.ObtenerPorIdAsync`) → 403; asientos fuera de rango → 400, en `src/EventosCostaRica.Application/Compras/ServicioCompras.cs`
-- [ ] T037 [US4] En `ComprasController`: si el mapa no admite ventas, renderizar `NoDisponible`; un 403 al confirmar → `SignOutAsync` + redirección al login con `motivo=desactivada`, en `src/EventosCostaRica.Web/Controllers/ComprasController.cs`
-- [ ] T038 [P] [US4] Crear `Views/Compras/NoDisponible.cshtml` (mensaje según el estado, enlace al inicio y al detalle) en `src/EventosCostaRica.Web/Views/Compras/NoDisponible.cshtml`
+- [ ] T037 [US4] Completar `ConfirmarCompraAsync` con las ramas 3-5 de research R2: estado del evento → 400 con su mensaje; usuario inactivo (vía `IRepositorioUsuarios.ObtenerPorIdAsync`) → 403; asientos fuera de rango → 400, en `src/EventosCostaRica.Application/Compras/ServicioCompras.cs`
+- [ ] T038 [US4] En `ComprasController`: si el mapa no admite ventas, renderizar `NoDisponible`; un 403 al confirmar → `SignOutAsync` + redirección al login con `motivo=desactivada`, en `src/EventosCostaRica.Web/Controllers/ComprasController.cs`
+- [ ] T039 [P] [US4] Crear `Views/Compras/NoDisponible.cshtml` (mensaje según el estado, enlace al inicio y al detalle) en `src/EventosCostaRica.Web/Views/Compras/NoDisponible.cshtml`
 
 **Checkpoint**: SC-004 se cumple.
 
@@ -184,10 +185,10 @@ Requiere 001 (Foundational, US1) y 003 (Phase 2 y US2 para tener eventos publica
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T039 Crear `SemillaCompras` (research R9: compras de los clientes demo y el admin; ventas parciales en 2 eventos futuros, el evento agotado completo, y compras en el finalizado y en el cancelado creadas con un `ahora` anterior; idempotente por evento demo) e invocarla después de `SemillaEventos`, en `src/EventosCostaRica.Infrastructure/Semilla/SemillaCompras.cs`
-- [ ] T040 [P] Actualizar `docs/diagramas/er.md` y `clases-dominio.md` según la migración; revisar `estados.md` (Asiento, Boleto) y `flujos-usuario.md` (flujo 6); actualizar `README.md` (patrones: Idempotency Key, transacción + índice único, PRG)
-- [ ] T041 [P] Verificar en 360 px que el mapa 10×10 no tiene desplazamiento horizontal y que el recorrido con teclado y lector de pantalla es completo (SC-005, FR-015)
-- [ ] T042 Ejecutar `dotnet build` sin warnings y `dotnet test`; validar los 12 escenarios de `quickstart.md`
+- [ ] T040 Crear `SemillaCompras` (research R9: compras de los clientes demo y el admin; ventas parciales en 2 eventos futuros, el evento agotado completo, y compras en el finalizado y en el cancelado creadas con un `ahora` anterior; idempotente por evento demo) e invocarla después de `SemillaEventos`, en `src/EventosCostaRica.Infrastructure/Semilla/SemillaCompras.cs`
+- [ ] T041 [P] Actualizar `docs/diagramas/er.md` y `clases-dominio.md` según la migración; revisar `estados.md` (Asiento, Boleto) y `flujos-usuario.md` (flujo 6); actualizar `README.md` (patrones: Idempotency Key, transacción + índice único, PRG)
+- [ ] T042 [P] Verificar en 360 px que el mapa 10×10 no tiene desplazamiento horizontal y que el recorrido con teclado y lector de pantalla es completo (SC-005, FR-015)
+- [ ] T043 Ejecutar `dotnet build` sin warnings y `dotnet test`; validar los 12 escenarios de `quickstart.md`
 
 ---
 
@@ -195,7 +196,7 @@ Requiere 001 (Foundational, US1) y 003 (Phase 2 y US2 para tener eventos publica
 
 - **Phase 2** depende de 001 y 003 (Phase 2) y BLOQUEA 005, 006 y 007. T008 también completa 003 y 004.
 - **US1** → **US2** (necesita el mapa para llegar al resumen) → **US3** (extiende la confirmación) → **US4** (completa las ramas de estado).
-- `ServicioCompras.cs` lo tocan T016, T026–T028, T033 y T036: hacerlas en secuencia.
+- `ServicioCompras.cs` lo tocan T016, T027–T029, T034 y T037: hacerlas en secuencia.
 
 ### Parallel Opportunities
 
@@ -208,8 +209,8 @@ Requiere 001 (Foundational, US1) y 003 (Phase 2 y US2 para tener eventos publica
 Task: "T021 CompraPruebas"
 Task: "T022 ServicioComprasConfirmarPruebas"
 Task: "T023 ComprasPruebas (integración)"
-Task: "T025 Validadores de selección y confirmación"
-Task: "T030 Vistas Resumen y Comprobante"
+Task: "T026 Validadores de selección y confirmación"
+Task: "T031 Vistas Resumen y Comprobante"
 ```
 
 ## Implementation Strategy

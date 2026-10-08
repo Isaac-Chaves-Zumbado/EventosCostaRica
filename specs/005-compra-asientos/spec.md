@@ -184,8 +184,8 @@ La compra se impide cuando el evento ya no admite ventas.
 ### Key Entities
 
 - **Compra**: código único (formato ECR-XXXXXXXX), comprador, fecha y hora, evento, total, boletos.
-- **Boleto**: pertenece a una compra; asiento (fila + número), zona, precio pagado y estado
-  (Activo, o Evento cancelado cuando el evento se cancela).
+- **Boleto**: pertenece a una compra; asiento (fila + número), zona y precio pagado. Su estado
+  se deriva del evento: Activo, o Evento cancelado cuando el evento se cancela.
 - **Asiento, Zona, Evento**: definidos en spec 003.
 
 ## Success Criteria *(mandatory)*
