@@ -317,6 +317,28 @@ classDiagram
         +ObtenerAsync(usuarioId, filtro, ct) Respuesta~MisBoletosDto~
     }
     IServicioMisBoletos ..> IRepositorioMisBoletos
+    class IRepositorioReportes {
+        <<interface>>
+        +ConsultarOcupacionAsync(filtro, ahora, ct)
+        +ConsultarVentasPorEventoZonaAsync(desde, hastaExclusivo, ct)
+        +ConsultarVentasPorCategoriaAsync(desde, hastaExclusivo, ct)
+    }
+    class EscritorCsv {
+        +Encabezados(columnas) EscritorCsv
+        +Fila(valores) EscritorCsv
+        +ObtenerBytes() byte[]
+    }
+    class IServicioReportes {
+        <<interface>>
+        +ObtenerOcupacionAsync(filtro, ct)
+        +ObtenerIngresosAsync(filtro, ct)
+        +ObtenerVentasPorCategoriaAsync(filtro, ct)
+        +ExportarOcupacionCsvAsync(filtro, ct)
+        +ExportarIngresosCsvAsync(filtro, ct)
+        +ExportarVentasPorCategoriaCsvAsync(filtro, ct)
+    }
+    IServicioReportes ..> IRepositorioReportes
+    IServicioReportes ..> EscritorCsv
     IServicioAdministracionUsuarios ..> IRepositorioUsuarios
     IServicioAdministracionUsuarios ..> IServicioIdentidad
     IServicioAdministracionUsuarios ..> IUnidadDeTrabajo
