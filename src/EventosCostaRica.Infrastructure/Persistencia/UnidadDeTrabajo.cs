@@ -60,7 +60,7 @@ internal sealed class UnidadDeTrabajo : IUnidadDeTrabajo
         }
         catch (DbUpdateException ex) when (EsViolacionUnica(ex.InnerException))
         {
-            throw new ConflictoUnicidadException("Se violó una restricción de unicidad.", ex);
+            throw new ConflictoUnicidadException(ex.InnerException!.Message, ex);
         }
     }
 

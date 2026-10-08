@@ -75,6 +75,9 @@ y Alpine.js 3.17.4 (archivo local en `wwwroot/lib`).
 | Global Query Filter (borrado lógico) | `Evento` eliminado oculto por defecto; filtro "Eliminados" con `IgnoreQueryFilters` (spec 003) |
 | Strategy / validación de archivos | `AlmacenamientoArchivosLocal` + `FirmasArchivo` (extensión, MIME y firma de bytes) detrás de `IAlmacenamientoArchivos` |
 | Aggregate (DDD) | `Evento` con sus `Zona`: reglas de distribución, edición con ventas y reprogramación en la raíz |
+| Idempotency Key | `TokenCompra` del resumen guardado como `TokenIdempotencia` (único por comprador): reenviar la confirmación devuelve la misma compra (spec 005) |
+| Transacción + índice único | Compra dentro de `BEGIN IMMEDIATE` y `UNIQUE (EventoId, Fila, Numero)` en `Boletos`: un asiento nunca se vende dos veces |
+| Post/Redirect/Get | Confirmar redirige a `GET /compras/{codigo}`: recargar el comprobante no repite la compra |
 
 ## 4. Cómo ejecutar
 

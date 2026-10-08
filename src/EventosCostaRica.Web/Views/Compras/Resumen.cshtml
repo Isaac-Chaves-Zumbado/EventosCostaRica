@@ -1,0 +1,50 @@
+@model ResumenCompraDto
+@{
+    ViewData["Title"] = "Resumen de compra";
+    var alerta = ViewData["Alerta"] as string;
+    var seleccion = string.Join(',', Model.Lineas.Select(l => l.Asiento));
+}
+<h1 class="text-2xl font-bold mb-1">Revisa tu compra</h1>
+<p class="opacity-80 mb-4">@Model.Nombre · @FormatoCostaRica.Fecha(Model.FechaInicio) · @Model.Lugar</p>
+
+@if (alerta is not null)
+{
+    <div role="alert" class="alert alert-warning mb-4"><span>@alerta</span></div>
+}
+
+<div class="card bg-base-100 shadow max-w-2xl">
+    <div class="card-body">
+        <div class="overflow-x-auto">
+            <table class="table">
+                <thead><tr><th>Asiento</th><th>Zona</th><th class="text-right">Precio</th></tr></thead>
+                <tbody>
+                    @foreach (var linea in Model.Lineas)
+                    {
+                        <tr><td>@linea.Asiento</td><td>@linea.Zona</td><td class="text-right">@FormatoCostaRica.Colones(linea.Precio)</td></tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr><th colspan="2">@Model.Cantidad @(Model.Cantidad == 1 ? "boleto" : "boletos")</th><th class="text-right text-lg">@FormatoCostaRica.Colones(Model.Total)</th></tr>
+                </tfoot>
+            </table>
+        </div>
+        <p class="text-sm opacity-70">La compra es final: no hay cambios ni devoluciones. El pago no se procesa en este sistema.</p>
+        <form method="post" action="/compras/eventos/@Model.EventoId/confirmar" x-data="{ enviando: false }" x-on:submit="enviando = true" class="card-actions justify-end items-center mt-2">
+            @Html.AntiForgeryToken()
+            @foreach (var linea in Model.Lineas)
+            {
+                <input type="hidden" name="asientos" value="@linea.Asiento" />
+            }
+            @foreach (var (zonaId, precio) in Model.PreciosZona)
+            {
+                <input type="hidden" name="preciosZona[@zonaId]" value="@precio" />
+            }
+            <input type="hidden" name="tokenCompra" value="@Model.TokenCompra" />
+            <a class="btn btn-ghost" href="/compras/eventos/@Model.EventoId?seleccion=@Uri.EscapeDataString(seleccion)">Volver a elegir asientos</a>
+            <button type="submit" class="btn btn-primary" x-bind:disabled="enviando">
+                <span class="loading loading-spinner loading-sm" x-show="enviando" x-cloak></span>
+                Confirmar compra
+            </button>
+        </form>
+    </div>
+</div>

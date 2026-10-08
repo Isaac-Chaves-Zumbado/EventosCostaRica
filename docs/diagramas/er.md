@@ -99,7 +99,7 @@ erDiagram
 ```
 
 Índice único crítico en `Boletos`: (`EventoId`, `Fila`, `Numero`), un asiento con un solo
-boleto (constitución III). El estado del boleto ("Evento cancelado") se deriva del evento. Las
+boleto (constitución III); además `CHECK` de `Fila` y `Numero` entre 1 y 10. El estado del boleto ("Evento cancelado") se deriva del evento. Las
 navegaciones `Compra.Evento` y `Boleto.Zona` reutilizan las FK existentes (sin columnas nuevas).
 
 Índice único filtrado en `Eventos`: (`NombreNormalizado`, `FechaDia`) WHERE

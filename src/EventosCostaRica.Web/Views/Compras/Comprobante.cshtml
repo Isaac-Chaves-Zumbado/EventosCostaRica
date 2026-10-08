@@ -1,0 +1,52 @@
+@model ComprobanteDto
+@{
+    ViewData["Title"] = $"Compra {Model.Codigo}";
+    var nueva = ViewData[EventosCostaRica.Web.Controllers.ComprasController.ClaveCompraNueva] is true;
+}
+@if (nueva)
+{
+    <div role="status" class="alert alert-success mb-4">
+        <span><strong>¡Compra realizada!</strong> Guarda tu código de compra.</span>
+    </div>
+}
+
+<article class="card bg-base-100 shadow max-w-2xl">
+    <div class="card-body">
+        <div class="flex flex-wrap justify-between items-start gap-2">
+            <div>
+                <p class="text-sm opacity-70">Código de compra</p>
+                <p class="text-2xl font-mono font-bold tracking-wider">@Model.Codigo</p>
+            </div>
+            @if (Model.EventoCancelado)
+            {
+                <span class="badge badge-error badge-lg">Evento cancelado</span>
+            }
+            else
+            {
+                <span class="badge badge-success badge-lg">Activo</span>
+            }
+        </div>
+        <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 mt-2 text-sm">
+            <dt class="opacity-70">Evento</dt><dd><a class="link" href="/eventos/@Model.EventoId">@Model.Evento</a></dd>
+            <dt class="opacity-70">Fecha</dt><dd>@FormatoCostaRica.Fecha(Model.FechaEvento)</dd>
+            <dt class="opacity-70">Lugar</dt><dd>@Model.Lugar</dd>
+            <dt class="opacity-70">Comprado</dt><dd>@FormatoCostaRica.Fecha(Model.FechaCompra)</dd>
+        </dl>
+        <div class="overflow-x-auto mt-2">
+            <table class="table">
+                <thead><tr><th>Asiento</th><th>Zona</th><th class="text-right">Precio pagado</th></tr></thead>
+                <tbody>
+                    @foreach (var boleto in Model.Boletos)
+                    {
+                        <tr><td>@boleto.Asiento</td><td>@boleto.Zona</td><td class="text-right">@FormatoCostaRica.Colones(boleto.PrecioPagado)</td></tr>
+                    }
+                </tbody>
+                <tfoot><tr><th colspan="2">Total</th><th class="text-right text-lg">@FormatoCostaRica.Colones(Model.Total)</th></tr></tfoot>
+            </table>
+        </div>
+        <div class="card-actions justify-end mt-2">
+            <a class="btn btn-ghost" href="/">Seguir viendo eventos</a>
+            <a class="btn btn-primary" href="/mis-boletos">Mis boletos</a>
+        </div>
+    </div>
+</article>
