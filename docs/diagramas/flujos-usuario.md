@@ -221,7 +221,7 @@ flowchart TD
     O --> G
     G --> DZ[Desplegar detalle por zona]
     G --> CSV{¿Descargar?}
-    CSV -->|Sí| DL([📥 CSV con los mismos filtros])
+    CSV -->|Sí| DL([📥 CSV con los mismos filtros<br/>punto y coma · UTF-8 con BOM])
     CSV -->|No| FIN([✅ Consultar en pantalla])
 
     classDef ok fill:#90EE90,stroke:#333,stroke-width:2px,color:darkgreen
