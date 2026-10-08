@@ -56,16 +56,18 @@ Requiere 001 (Foundational, US3 menú), 003 (Phase 2), 004 (T002 `FormatoCostaRi
   - Nunca aparecen borradores ni eliminados.
   - Un cancelado tiene vendidos vigentes 0 y `BoletosCancelados = N`.
   - Las métricas por zona suman las del evento.
+  - Las compras de usuarios desactivados cuentan normalmente (002 SC-004).
   - Orden por fecha ascendente.
+- [ ] T009 [P] [US1] Prueba unitaria `ServicioReportesOcupacionPruebas`: filtro inválido → 400; composición evento → zonas; vendidos, disponibles y porcentaje con redondeo; cancelado con vendidos vigentes 0 y `BoletosCancelados`, en `tests/EventosCostaRica.UnitTests/Application/ServicioReportesOcupacionPruebas.cs`
 
 ### Implementation for User Story 1
 
-- [ ] T009 [US1] Implementar `RepositorioReportes.ConsultarOcupacionAsync(filtro, ahora)` en `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/RepositorioReportes.cs`:
+- [ ] T010 [US1] Implementar `RepositorioReportes.ConsultarOcupacionAsync(filtro, ahora)` en `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/RepositorioReportes.cs`:
   - Agregación `AsNoTracking` por `EventoId` y `ZonaId`: capacidad de zona = (`FilaFinal - FilaInicial + 1`) × `AsientosPorFila` y `COUNT` de boletos.
   - Condiciones de estado de research R4 con `ahora` y filtro por categoría.
-- [ ] T010 [US1] Implementar `ServicioReportes.ObtenerOcupacionAsync`: componer evento → zonas; vendidos, disponibles y porcentaje con `Porcentajes`; regla de cancelados de research R3; 400 si el filtro es inválido. Archivo: `src/EventosCostaRica.Application/Reportes/ServicioReportes.cs`
-- [ ] T011 [US1] Agregar la acción `Ocupacion` GET (`/reportes/ocupacion?estado=&categoriaId=`; usa `IServicioCategorias.ListarAsync` para el selector) en `src/EventosCostaRica.Web/Controllers/ReportesController.cs`
-- [ ] T012 [P] [US1] Crear `Views/Reportes/Ocupacion.cshtml` (filtros, `table` de daisyUI, `progress` de ocupación, filas desplegables por zona, `FormatoCostaRica.Porcentaje` y columna "Boletos cancelados") en `src/EventosCostaRica.Web/Views/Reportes/Ocupacion.cshtml`
+- [ ] T011 [US1] Implementar `ServicioReportes.ObtenerOcupacionAsync`: componer evento → zonas; vendidos, disponibles y porcentaje con `Porcentajes`; regla de cancelados de research R3; 400 si el filtro es inválido. Archivo: `src/EventosCostaRica.Application/Reportes/ServicioReportes.cs`
+- [ ] T012 [US1] Agregar la acción `Ocupacion` GET (`/reportes/ocupacion?estado=&categoriaId=`; usa `IServicioCategorias.ListarAsync` para el selector) en `src/EventosCostaRica.Web/Controllers/ReportesController.cs`
+- [ ] T013 [P] [US1] Crear `Views/Reportes/Ocupacion.cshtml` (filtros, `table` de daisyUI, `progress` de ocupación, filas desplegables por zona, `FormatoCostaRica.Porcentaje` y columna "Boletos cancelados") en `src/EventosCostaRica.Web/Views/Reportes/Ocupacion.cshtml`
 
 **Checkpoint**: submenú Reportes funcional con un reporte.
 
@@ -79,15 +81,15 @@ Requiere 001 (Foundational, US3 menú), 003 (Phase 2), 004 (T002 `FormatoCostaRi
 
 ### Tests for User Story 2
 
-- [ ] T013 [P] [US2] Prueba unitaria `ServicioReportesIngresosPruebas` (rango inválido → 400; cancelados fuera de `TotalIngresos` y en `Cancelados`; zonas suman al evento; `Aviso` en rangos largos) en `tests/EventosCostaRica.UnitTests/Application/ServicioReportesIngresosPruebas.cs`
-- [ ] T014 [P] [US2] Prueba de integración `ReporteIngresosPruebas` (compras en los bordes del rango, a las 00:00 del día `Desde` y a las 23:59 del día `Hasta`, incluidas; `PrecioPagado` en lugar del precio vigente tras cambiar la zona; total = Σ `PrecioPagado`) en `tests/EventosCostaRica.IntegrationTests/Persistencia/ReporteIngresosPruebas.cs`
+- [ ] T014 [P] [US2] Prueba unitaria `ServicioReportesIngresosPruebas` (rango inválido → 400; cancelados fuera de `TotalIngresos` y en `Cancelados`; zonas suman al evento; `Aviso` en rangos largos) en `tests/EventosCostaRica.UnitTests/Application/ServicioReportesIngresosPruebas.cs`
+- [ ] T015 [P] [US2] Prueba de integración `ReporteIngresosPruebas` (compras en los bordes del rango, a las 00:00 del día `Desde` y a las 23:59 del día `Hasta`, incluidas; `PrecioPagado` en lugar del precio vigente tras cambiar la zona; total = Σ `PrecioPagado`; compras de usuarios desactivados incluidas (002 SC-004)) en `tests/EventosCostaRica.IntegrationTests/Persistencia/ReporteIngresosPruebas.cs`
 
 ### Implementation for User Story 2
 
-- [ ] T015 [US2] Implementar `RepositorioReportes.ConsultarVentasPorEventoZonaAsync(desde, hastaExclusivo)` (`GROUP BY EventoId, ZonaId` con `Cancelado = EstadoAdministrado == Cancelado`, `COUNT` y `SUM(PrecioPagado)` filtrando `Compras.FechaCompra`) en `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/RepositorioReportes.cs`
-- [ ] T016 [US2] Implementar `ServicioReportes.ObtenerIngresosAsync` (resolver el rango → validar → consultar → componer vigentes y cancelados → totales) en `src/EventosCostaRica.Application/Reportes/ServicioReportes.cs`
-- [ ] T017 [US2] Agregar la acción `Ingresos` GET (`/reportes/ingresos?desde=&hasta=`) en `src/EventosCostaRica.Web/Controllers/ReportesController.cs`
-- [ ] T018 [P] [US2] Crear el parcial `Views/Reportes/_FiltroRangoFechas.cshtml` (inputs `date` con valores por defecto y mensaje de error) y `Ingresos.cshtml` (tabla por evento con zonas desplegables, total general y sección "Ingresos de eventos cancelados" con su subtotal, montos en colones) en `src/EventosCostaRica.Web/Views/Reportes/`
+- [ ] T016 [US2] Implementar `RepositorioReportes.ConsultarVentasPorEventoZonaAsync(desde, hastaExclusivo)` (`GROUP BY EventoId, ZonaId` con `Cancelado = EstadoAdministrado == Cancelado`, `COUNT` y `SUM(PrecioPagado)` filtrando `Compras.FechaCompra`) en `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/RepositorioReportes.cs`
+- [ ] T017 [US2] Implementar `ServicioReportes.ObtenerIngresosAsync` (resolver el rango → validar → consultar → componer vigentes y cancelados → totales) en `src/EventosCostaRica.Application/Reportes/ServicioReportes.cs`
+- [ ] T018 [US2] Agregar la acción `Ingresos` GET (`/reportes/ingresos?desde=&hasta=`) en `src/EventosCostaRica.Web/Controllers/ReportesController.cs`
+- [ ] T019 [P] [US2] Crear el parcial `Views/Reportes/_FiltroRangoFechas.cshtml` (inputs `date` con valores por defecto y mensaje de error) y `Ingresos.cshtml` (tabla por evento con zonas desplegables, total general y sección "Ingresos de eventos cancelados" con su subtotal, montos en colones) en `src/EventosCostaRica.Web/Views/Reportes/`
 
 **Checkpoint**: SC-002 verificable.
 
@@ -101,14 +103,15 @@ Requiere 001 (Foundational, US3 menú), 003 (Phase 2), 004 (T002 `FormatoCostaRi
 
 ### Tests for User Story 3
 
-- [ ] T019 [P] [US3] Prueba de integración `ReporteCategoriasPruebas` (Σ ingresos de categorías = `TotalIngresos` de ingresos para el mismo rango (SC-003); la fila de cancelados aparte y fuera de los porcentajes; categoría inactiva con ventas incluida y marcada; orden por ingresos descendente) en `tests/EventosCostaRica.IntegrationTests/Persistencia/ReporteCategoriasPruebas.cs`
+- [ ] T020 [P] [US3] Prueba de integración `ReporteCategoriasPruebas` (Σ ingresos de categorías = `TotalIngresos` de ingresos para el mismo rango (SC-003); la fila de cancelados aparte y fuera de los porcentajes; categoría inactiva con ventas incluida y marcada; orden por ingresos descendente) en `tests/EventosCostaRica.IntegrationTests/Persistencia/ReporteCategoriasPruebas.cs`
+- [ ] T021 [P] [US3] Prueba unitaria `ServicioReportesCategoriasPruebas`: rango inválido → 400; porcentajes sobre el total vigente; fila de cancelados fuera de los porcentajes; orden por ingresos descendente; categoría inactiva marcada, en `tests/EventosCostaRica.UnitTests/Application/ServicioReportesCategoriasPruebas.cs`
 
 ### Implementation for User Story 3
 
-- [ ] T020 [US3] Implementar `RepositorioReportes.ConsultarVentasPorCategoriaAsync(desde, hastaExclusivo)` (`GROUP BY CategoriaId, Cancelado` con `COUNT(DISTINCT EventoId)`, `COUNT` y `SUM(PrecioPagado)`) en `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/RepositorioReportes.cs`
-- [ ] T021 [US3] Implementar `ServicioReportes.ObtenerVentasPorCategoriaAsync` (vigentes por categoría con `Porcentajes` sobre el total vigente + `FilaCancelados`) en `src/EventosCostaRica.Application/Reportes/ServicioReportes.cs`
-- [ ] T022 [US3] Agregar la acción `VentasPorCategoria` GET (`/reportes/ventas-por-categoria?desde=&hasta=`) en `src/EventosCostaRica.Web/Controllers/ReportesController.cs`
-- [ ] T023 [P] [US3] Crear `Views/Reportes/VentasPorCategoria.cshtml` (reutiliza `_FiltroRangoFechas`; `badge` "Inactiva"; fila final "Eventos cancelados"; total) en `src/EventosCostaRica.Web/Views/Reportes/VentasPorCategoria.cshtml`
+- [ ] T022 [US3] Implementar `RepositorioReportes.ConsultarVentasPorCategoriaAsync(desde, hastaExclusivo)` (`GROUP BY CategoriaId, Cancelado` con `COUNT(DISTINCT EventoId)`, `COUNT` y `SUM(PrecioPagado)`) en `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/RepositorioReportes.cs`
+- [ ] T023 [US3] Implementar `ServicioReportes.ObtenerVentasPorCategoriaAsync` (vigentes por categoría con `Porcentajes` sobre el total vigente + `FilaCancelados`) en `src/EventosCostaRica.Application/Reportes/ServicioReportes.cs`
+- [ ] T024 [US3] Agregar la acción `VentasPorCategoria` GET (`/reportes/ventas-por-categoria?desde=&hasta=`) en `src/EventosCostaRica.Web/Controllers/ReportesController.cs`
+- [ ] T025 [P] [US3] Crear `Views/Reportes/VentasPorCategoria.cshtml` (reutiliza `_FiltroRangoFechas`; `badge` "Inactiva"; fila final "Eventos cancelados"; total) en `src/EventosCostaRica.Web/Views/Reportes/VentasPorCategoria.cshtml`
 
 **Checkpoint**: los tres reportes funcionan.
 
@@ -122,21 +125,22 @@ Requiere 001 (Foundational, US3 menú), 003 (Phase 2), 004 (T002 `FormatoCostaRi
 
 ### Tests for User Story 4
 
-- [ ] T024 [P] [US4] Prueba unitaria `EscritorCsvPruebas` en `tests/EventosCostaRica.UnitTests/Application/EscritorCsvPruebas.cs`:
+- [ ] T026 [P] [US4] Prueba unitaria `EscritorCsvPruebas` en `tests/EventosCostaRica.UnitTests/Application/EscritorCsvPruebas.cs`:
   - Bytes iniciales `EF BB BF` (BOM).
   - Separador `;` y fin de línea `\r\n`.
   - Campo con `;`, `"` o salto de línea entre comillas, con las comillas internas duplicadas.
   - Inyección de fórmulas: un texto que empieza con `=`, `+`, `-` o `@` se prefija con `'`.
   - Formatos: entero `25000`, decimal `45,5` y fecha `2026-11-14`.
   - Sin filas → solo encabezados.
-- [ ] T025 [P] [US4] Prueba de integración: `/reportes/ingresos/csv` como admin → `text/csv; charset=utf-8`, `Content-Disposition` con `ingresos_{yyyy-MM-dd}.csv` y las mismas filas que la pantalla; como Cliente → acceso denegado, en `tests/EventosCostaRica.IntegrationTests/Web/ReportesCsvPruebas.cs`
+- [ ] T027 [P] [US4] Prueba de integración: `/reportes/ingresos/csv` como admin → `text/csv; charset=utf-8`, `Content-Disposition` con `ingresos_{yyyy-MM-dd}.csv` y las mismas filas que la pantalla; como Cliente → acceso denegado, en `tests/EventosCostaRica.IntegrationTests/Web/ReportesCsvPruebas.cs`
+- [ ] T028 [P] [US4] Prueba unitaria `ServicioReportesExportacionPruebas`: cada `Exportar*CsvAsync` devuelve 200 con nombre `{reporte}_{yyyy-MM-dd}.csv`, tipo `text/csv; charset=utf-8`, las columnas de contracts/rutas.md y las mismas filas que su `Obtener*Async`; filtro inválido → 400, en `tests/EventosCostaRica.UnitTests/Application/ServicioReportesExportacionPruebas.cs`
 
 ### Implementation for User Story 4
 
-- [ ] T026 [US4] Implementar `EscritorCsv` (`Encabezados`, `Fila`, `ObtenerBytes`) con las reglas de research R5 en `src/EventosCostaRica.Application/Reportes/EscritorCsv.cs`
-- [ ] T027 [US4] Implementar `ExportarOcupacionCsvAsync`, `ExportarIngresosCsvAsync` y `ExportarVentasPorCategoriaCsvAsync` reutilizando los métodos `Obtener*Async` y las columnas exactas de contracts/rutas.md (filas `Evento`/`Zona`, `Total` y `TotalCancelados`) y nombre `{reporte}_{hoy:yyyy-MM-dd}.csv`, en `src/EventosCostaRica.Application/Reportes/ServicioReportes.cs`
-- [ ] T028 [US4] Agregar las acciones `OcupacionCsv`, `IngresosCsv` y `VentasPorCategoriaCsv` (GET, mismos parámetros; `File(Contenido, TipoContenido, NombreArchivo)`) en `src/EventosCostaRica.Web/Controllers/ReportesController.cs`
-- [ ] T029 [P] [US4] Agregar el botón "Descargar CSV" (enlace con los filtros actuales) en `Ocupacion.cshtml`, `Ingresos.cshtml` y `VentasPorCategoria.cshtml` en `src/EventosCostaRica.Web/Views/Reportes/`
+- [ ] T029 [US4] Implementar `EscritorCsv` (`Encabezados`, `Fila`, `ObtenerBytes`) con las reglas de research R5 en `src/EventosCostaRica.Application/Reportes/EscritorCsv.cs`
+- [ ] T030 [US4] Implementar `ExportarOcupacionCsvAsync`, `ExportarIngresosCsvAsync` y `ExportarVentasPorCategoriaCsvAsync` reutilizando los métodos `Obtener*Async` y las columnas exactas de contracts/rutas.md (filas `Evento`/`Zona`, `Total` y `TotalCancelados`) y nombre `{reporte}_{hoy:yyyy-MM-dd}.csv`, en `src/EventosCostaRica.Application/Reportes/ServicioReportes.cs`
+- [ ] T031 [US4] Agregar las acciones `OcupacionCsv`, `IngresosCsv` y `VentasPorCategoriaCsv` (GET, mismos parámetros; `File(Contenido, TipoContenido, NombreArchivo)`) en `src/EventosCostaRica.Web/Controllers/ReportesController.cs`
+- [ ] T032 [P] [US4] Agregar el botón "Descargar CSV" (enlace con los filtros actuales) en `Ocupacion.cshtml`, `Ingresos.cshtml` y `VentasPorCategoria.cshtml` en `src/EventosCostaRica.Web/Views/Reportes/`
 
 **Checkpoint**: SC-004 verificable en Excel.
 
@@ -144,9 +148,9 @@ Requiere 001 (Foundational, US3 menú), 003 (Phase 2), 004 (T002 `FormatoCostaRi
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T030 [P] Prueba de rendimiento en `tests/EventosCostaRica.IntegrationTests/Persistencia/ReportesRendimientoPruebas.cs`: con 100 eventos y 10.000 boletos sembrados en SQLite de archivo, cada reporte responde en menos de 3 s (SC-001)
-- [ ] T031 [P] Revisar `docs/diagramas/flujos-usuario.md` (flujo 8) y `clases-dominio.md`; actualizar `README.md` con el patrón Builder de `EscritorCsv` y el resumen final de paquetes y patrones
-- [ ] T032 Ejecutar `dotnet build` sin warnings y `dotnet test`; validar los 12 escenarios de `quickstart.md`, incluida la apertura real de los 3 CSV en Excel con configuración regional en español
+- [ ] T033 [P] Prueba de rendimiento en `tests/EventosCostaRica.IntegrationTests/Persistencia/ReportesRendimientoPruebas.cs`: con 100 eventos y 10.000 boletos sembrados en SQLite de archivo, cada reporte responde en menos de 3 s (SC-001)
+- [ ] T034 [P] Revisar `docs/diagramas/flujos-usuario.md` (flujo 8) y `clases-dominio.md`; actualizar `README.md` con el patrón Builder de `EscritorCsv` y el resumen final de paquetes y patrones
+- [ ] T035 Ejecutar `dotnet build` sin warnings y `dotnet test`; validar los 12 escenarios de `quickstart.md`, incluida la apertura real de los 3 CSV en Excel con configuración regional en español
 
 ---
 
@@ -157,14 +161,14 @@ Requiere 001 (Foundational, US3 menú), 003 (Phase 2), 004 (T002 `FormatoCostaRi
 
 ### Parallel Opportunities
 
-- T002–T006 en paralelo; vistas y pruebas [P] de cada historia en paralelo; T024 (CSV) puede empezar en paralelo con US1.
+- T002–T006 en paralelo; vistas y pruebas [P] de cada historia en paralelo; T026 (CSV) puede empezar en paralelo con US1.
 
 ## Parallel Example: User Story 4
 
 ```text
-Task: "T024 EscritorCsvPruebas"
-Task: "T025 ReportesCsvPruebas"
-Task: "T029 Botones Descargar CSV"
+Task: "T026 EscritorCsvPruebas"
+Task: "T027 ReportesCsvPruebas"
+Task: "T032 Botones Descargar CSV"
 ```
 
 ## Implementation Strategy
