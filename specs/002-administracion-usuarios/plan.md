@@ -34,7 +34,7 @@ admin encuentra a alguien en menos de 10 s)
 | Principio / sección | Cumplimiento | Estado |
 |---|---|---|
 | I. Clean Architecture | `AdminUsuariosController` delgado → `IServicioAdministracionUsuarios`; consultas por `IRepositorioUsuarios`; Identity detrás de `IServicioIdentidad` | ✅ |
-| I. AutoMapper | `PerfilMapeoUsuarios` (`Usuario` → `UsuarioDetalleDto`) | ✅ |
+| I. AutoMapper y DTOs | `PerfilMapeoUsuarios` (`Usuario` → `UsuarioDetalleDto`) y `PerfilMapeoIdentidad` (`UsuarioConRol` → `UsuarioListadoDto` con `ProjectTo`); formularios enlazados a DTOs; ViewModels solo en el listado y en restablecer (pantallas compuestas) | ✅ |
 | II. `Respuesta<T>` | Los 7 métodos devuelven `Respuesta<T>`; usuario inexistente → 404 | ✅ |
 | II. Reglas en Domain | `Desactivar`, `CambiarRol`, `Reactivar` y `ValidarRestablecimiento` en `Usuario`, devolviendo `Resultado` | ✅ |
 | III. Integridad | Usuarios se desactivan (`Activo = false` + lockout), nunca se borran; correo único incluidos inactivos; último admin protegido en transacción | ✅ |

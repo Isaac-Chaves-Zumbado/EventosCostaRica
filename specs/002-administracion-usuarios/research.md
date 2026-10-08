@@ -79,3 +79,13 @@ esta feature.
   Alpine.js) con el nombre del usuario y un formulario POST con antiforgery. Sin JavaScript,
   el botón lleva a una página de confirmación equivalente.
 - **Razón**: confirmación explícita, accesible y sin peticiones GET que cambien estado.
+
+## R9. Listado con `ProjectTo` (001 R19)
+
+- **Decisión**: `RepositorioUsuarios.ListarAsync` arma la consulta unida `AspNetUsers` +
+  `AspNetUserRoles` + `AspNetRoles` en un tipo intermedio `UsuarioConRol` (usuario y nombre del
+  rol), aplica filtros, orden y paginación, y proyecta con
+  `ProjectTo<UsuarioListadoDto>(mapper.ConfigurationProvider)` usando el perfil
+  `PerfilMapeoIdentidad` (Infrastructure, porque `ApplicationUser` vive ahí).
+- **Razón**: el mapeo entidad → DTO queda en un perfil de AutoMapper (constitución I) y se
+  traduce a SQL.

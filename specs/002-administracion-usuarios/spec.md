@@ -113,9 +113,10 @@ que sus compras siguen en los reportes; reactivarlo y verificar que vuelve a ent
    volver a iniciar sesión.
 3. **Given** el administrador intenta desactivarse a sí mismo, **When** confirma, **Then** ve
    "No puedes desactivar tu propia cuenta".
-4. **Given** solo existe un Administrador activo, **When** se intenta desactivarlo o cambiarlo a
-   Cliente, **Then** ve "El sistema debe tener al menos un administrador activo" y no hay
-   cambios.
+4. **Given** dos Administradores activos que se desactivan (o se cambian a Cliente) mutuamente
+   al mismo tiempo, **When** se procesan ambas operaciones, **Then** solo una se aplica, la otra
+   ve "El sistema debe tener al menos un administrador activo" y nunca quedan cero
+   administradores activos.
 5. **Given** un usuario desactivado con compras, **When** se consultan reportes o eventos,
    **Then** sus boletos siguen contando como vendidos.
 

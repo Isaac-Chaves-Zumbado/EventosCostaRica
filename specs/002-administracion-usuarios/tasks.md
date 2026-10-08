@@ -70,7 +70,7 @@ Requiere completadas las fases Setup y Foundational y la US1 de
   - `AsNoTracking` con `EF.Functions.Like(BusquedaNormalizada, "%termino%")` y comodines escapados.
   - Filtro por rol con join a `AspNetUserRoles` y filtro por `Activo`.
   - Orden por `Nombre`, `Apellidos`; 10 por página con `ResultadoPaginado.AjustarPagina`.
-  - Proyección a `UsuarioListadoDto`.
+  - Proyección con `ProjectTo<UsuarioListadoDto>` desde el tipo intermedio `UsuarioConRol` (join usuario + rol) con el perfil `PerfilMapeoIdentidad` en `src/EventosCostaRica.Infrastructure/Identidad/PerfilMapeoIdentidad.cs` (research R9).
   - Archivo: `src/EventosCostaRica.Infrastructure/Identidad/RepositorioUsuarios.cs`.
 - [ ] T013 [US1] Implementar `ServicioAdministracionUsuarios.ListarAsync` (valida → normaliza el término → repositorio → 200) y `ObtenerAsync` (404 "Usuario no encontrado") en `src/EventosCostaRica.Application/Usuarios/ServicioAdministracionUsuarios.cs`
 - [ ] T014 [US1] Agregar la acción `Index` GET (`?busqueda=&rol=&estado=&pagina=`) y `ListadoUsuariosViewModel` en `src/EventosCostaRica.Web/Controllers/AdminUsuariosController.cs`
@@ -101,7 +101,7 @@ Requiere completadas las fases Setup y Foundational y la US1 de
 - [ ] T019 [US2] Agregar `static Usuario CrearPorAdministrador(nombre, apellidos, correo, rol, ahora)` ("Crea un usuario activo con el rol indicado y `DebeCambiarContrasena = true`") a `src/EventosCostaRica.Domain/Usuarios/Usuario.cs`
 - [ ] T020 [P] [US2] Crear `CrearUsuarioDto` y `CrearUsuarioDtoValidador` (reutiliza `ReglasContrasena` de 001; rol obligatorio) en `src/EventosCostaRica.Application/Usuarios/`
 - [ ] T021 [US2] Implementar `ServicioAdministracionUsuarios.CrearAsync`: validar → `ExisteCorreoAsync` (incluye desactivados) → `Usuario.CrearPorAdministrador` → `IServicioIdentidad.CrearUsuarioAsync` → 200 con el `Guid`, en `src/EventosCostaRica.Application/Usuarios/ServicioAdministracionUsuarios.cs`
-- [ ] T022 [US2] Agregar las acciones `Crear` GET/POST y `CrearUsuarioViewModel` en `src/EventosCostaRica.Web/Controllers/AdminUsuariosController.cs`
+- [ ] T022 [US2] Agregar las acciones `Crear` GET/POST enlazadas a `CrearUsuarioDto` en `src/EventosCostaRica.Web/Controllers/AdminUsuariosController.cs`
 - [ ] T023 [P] [US2] Crear `Views/AdminUsuarios/Crear.cshtml` (selector de rol, contraseña y confirmación, aviso "El usuario deberá cambiarla al iniciar sesión") en `src/EventosCostaRica.Web/Views/AdminUsuarios/Crear.cshtml`
 
 **Checkpoint**: alta de usuarios de cualquier rol con cambio obligatorio (FR-014).
@@ -126,7 +126,7 @@ Requiere completadas las fases Setup y Foundational y la US1 de
 - [ ] T028 [P] [US3] Crear `EditarUsuarioDto` y `EditarUsuarioDtoValidador` en `src/EventosCostaRica.Application/Usuarios/`
 - [ ] T029 [US3] Agregar `ContarAdministradoresActivosAsync` a `IRepositorioUsuarios` y a `RepositorioUsuarios`; extender `ServicioIdentidad.ActualizarDatosAsync` para sincronizar `Email`/`UserName` normalizados y el rol (`RemoveFromRoleAsync` + `AddToRoleAsync`) sin tocar el security stamp (research R7), en `src/EventosCostaRica.Infrastructure/Identidad/`
 - [ ] T030 [US3] Implementar `ServicioAdministracionUsuarios.EditarAsync` dentro de `IUnidadDeTrabajo.IniciarTransaccionAsync`: cargar → 404 → `ExisteCorreoAsync(excluirId)` → 409 → contar admins → `ActualizarDatos` y `CambiarRol` → `ActualizarDatosAsync` → `ConfirmarAsync`, en `src/EventosCostaRica.Application/Usuarios/ServicioAdministracionUsuarios.cs`
-- [ ] T031 [US3] Agregar las acciones `Editar` GET/POST (`{id:guid}/editar`) y `EditarUsuarioViewModel` en `src/EventosCostaRica.Web/Controllers/AdminUsuariosController.cs`
+- [ ] T031 [US3] Agregar las acciones `Editar` GET/POST (`{id:guid}/editar`) enlazadas a `EditarUsuarioDto` (el id va en la ruta) en `src/EventosCostaRica.Web/Controllers/AdminUsuariosController.cs`
 - [ ] T032 [P] [US3] Crear `Views/AdminUsuarios/Editar.cshtml` (selector de rol deshabilitado si es la propia cuenta) en `src/EventosCostaRica.Web/Views/AdminUsuarios/Editar.cshtml`
 
 **Checkpoint**: edición y cambio de rol con efecto en la siguiente acción (FR-013).
@@ -144,17 +144,18 @@ Requiere completadas las fases Setup y Foundational y la US1 de
 - [ ] T033 [P] [US4] Prueba unitaria de `Usuario.Desactivar` (propia cuenta → "No puedes desactivar tu propia cuenta"; último admin; cliente OK) y `Reactivar` ("El usuario ya está activo") en `tests/EventosCostaRica.UnitTests/Domain/UsuarioAdministracionPruebas.cs`
 - [ ] T034 [P] [US4] Prueba de integración `UltimoAdministradorPruebas`: SQLite en archivo temporal con dos admins A y B; desactivaciones mutuas concurrentes (dos `DbContext`, `Task.WhenAll`) → siempre queda exactamente 1 admin activo y una operación recibe el error de último admin o 409, en `tests/EventosCostaRica.IntegrationTests/Persistencia/UltimoAdministradorPruebas.cs`
 - [ ] T035 [P] [US4] Prueba de integración: un usuario desactivado con sesión abierta es redirigido al login con "Tu cuenta está desactivada…" en su siguiente petición; tras reactivarlo, entra, en `tests/EventosCostaRica.IntegrationTests/Web/DesactivacionPruebas.cs`
+- [ ] T036 [P] [US4] Prueba unitaria `ServicioAdministracionUsuariosEstadoPruebas`: `DesactivarAsync` → 404; 400 por propia cuenta o último admin sin confirmar la transacción; 409 "Intenta de nuevo" si `IniciarTransaccionAsync` falla por base ocupada; 200 "Usuario desactivado" invocando `InvalidarSesionesAsync`. `ReactivarAsync` → 404; 400 "El usuario ya está activo"; 200 "Usuario reactivado". En `tests/EventosCostaRica.UnitTests/Application/ServicioAdministracionUsuariosEstadoPruebas.cs`
 
 ### Implementation for User Story 4
 
-- [ ] T036 [US4] Agregar `Resultado Desactivar(actorId, administradoresActivos)` y `Resultado Reactivar()` a `src/EventosCostaRica.Domain/Usuarios/Usuario.cs`
-- [ ] T037 [US4] Agregar `InvalidarSesionesAsync(id)` (`UpdateSecurityStampAsync`) a `IServicioIdentidad` y a `ServicioIdentidad`. Extender `ActualizarDatosAsync` para sincronizar `Activo`:
+- [ ] T037 [US4] Agregar `Resultado Desactivar(actorId, administradoresActivos)` y `Resultado Reactivar()` a `src/EventosCostaRica.Domain/Usuarios/Usuario.cs`
+- [ ] T038 [US4] Agregar `InvalidarSesionesAsync(id)` (`UpdateSecurityStampAsync`) a `IServicioIdentidad` y a `ServicioIdentidad`. Extender `ActualizarDatosAsync` para sincronizar `Activo`:
   - Desactivado → `LockoutEnd = DateTimeOffset.MaxValue`.
   - Reactivado → `LockoutEnd = null` y `AccessFailedCount = 0`.
   - Archivo: `src/EventosCostaRica.Infrastructure/Identidad/ServicioIdentidad.cs`.
-- [ ] T038 [US4] Implementar `DesactivarAsync` (transacción inmediata; si la base está ocupada más allá del timeout → 409 "Intenta de nuevo"; regla → 400; `ActualizarDatosAsync` + `InvalidarSesionesAsync`; 200 "Usuario desactivado") y `ReactivarAsync` (200 "Usuario reactivado") en `src/EventosCostaRica.Application/Usuarios/ServicioAdministracionUsuarios.cs`
-- [ ] T039 [US4] Agregar las acciones `ConfirmarCambioEstado` GET (`{id:guid}/estado`), `Desactivar` POST y `Reactivar` POST en `src/EventosCostaRica.Web/Controllers/AdminUsuariosController.cs`
-- [ ] T040 [P] [US4] Crear `Views/AdminUsuarios/_ModalConfirmacion.cshtml` (`modal` de daisyUI con Alpine, nombre del usuario y formulario POST con antiforgery) y `ConfirmarCambioEstado.cshtml` (alternativa sin JavaScript) en `src/EventosCostaRica.Web/Views/AdminUsuarios/`
+- [ ] T039 [US4] Implementar `DesactivarAsync` (transacción inmediata; si la base está ocupada más allá del timeout → 409 "Intenta de nuevo"; regla → 400; `ActualizarDatosAsync` + `InvalidarSesionesAsync`; 200 "Usuario desactivado") y `ReactivarAsync` (200 "Usuario reactivado") en `src/EventosCostaRica.Application/Usuarios/ServicioAdministracionUsuarios.cs`
+- [ ] T040 [US4] Agregar las acciones `ConfirmarCambioEstado` GET (`{id:guid}/estado`, vista con `UsuarioDetalleDto`), `Desactivar` POST y `Reactivar` POST en `src/EventosCostaRica.Web/Controllers/AdminUsuariosController.cs`
+- [ ] T041 [P] [US4] Crear `Views/AdminUsuarios/_ModalConfirmacion.cshtml` (`modal` de daisyUI con Alpine, nombre del usuario y formulario POST con antiforgery) y `ConfirmarCambioEstado.cshtml` (alternativa sin JavaScript) en `src/EventosCostaRica.Web/Views/AdminUsuarios/`
 
 **Checkpoint**: SC-003 y FR-007 a FR-010 y FR-012 se cumplen.
 
@@ -168,18 +169,18 @@ Requiere completadas las fases Setup y Foundational y la US1 de
 
 ### Tests for User Story 5
 
-- [ ] T041 [P] [US5] Prueba unitaria de `Usuario.ValidarRestablecimiento` ("Para cambiar tu contraseña usa Mi perfil") y `MarcarCambioObligatorio` en `tests/EventosCostaRica.UnitTests/Domain/UsuarioAdministracionPruebas.cs`
-- [ ] T042 [P] [US5] Prueba unitaria de `RestablecerContrasenaAsync`: 400 por política o propia cuenta, 404, 200 "Contraseña restablecida" y que marca el cambio obligatorio, en `tests/EventosCostaRica.UnitTests/Application/ServicioAdministracionUsuariosRestablecerPruebas.cs`
-- [ ] T043 [P] [US5] Prueba de integración: usuario bloqueado con sesión abierta en otro cliente; tras restablecer, la sesión cae, el lockout desaparece y el login lleva al cambio obligatorio, en `tests/EventosCostaRica.IntegrationTests/Web/RestablecerContrasenaPruebas.cs`
+- [ ] T042 [P] [US5] Prueba unitaria de `Usuario.ValidarRestablecimiento` ("Para cambiar tu contraseña usa Mi perfil") y `MarcarCambioObligatorio` en `tests/EventosCostaRica.UnitTests/Domain/UsuarioAdministracionPruebas.cs`
+- [ ] T043 [P] [US5] Prueba unitaria de `RestablecerContrasenaAsync`: 400 por política o propia cuenta, 404, 200 "Contraseña restablecida" y que marca el cambio obligatorio, en `tests/EventosCostaRica.UnitTests/Application/ServicioAdministracionUsuariosRestablecerPruebas.cs`
+- [ ] T044 [P] [US5] Prueba de integración: usuario bloqueado con sesión abierta en otro cliente; tras restablecer, la sesión cae, el lockout desaparece y el login lleva al cambio obligatorio, en `tests/EventosCostaRica.IntegrationTests/Web/RestablecerContrasenaPruebas.cs`
 
 ### Implementation for User Story 5
 
-- [ ] T044 [US5] Agregar `Resultado ValidarRestablecimiento(actorId)` y `void MarcarCambioObligatorio()` a `src/EventosCostaRica.Domain/Usuarios/Usuario.cs`
-- [ ] T045 [US5] Agregar `RestablecerContrasenaAsync(id, nueva)` a `IServicioIdentidad` y a `ServicioIdentidad` (`GeneratePasswordResetTokenAsync` + `ResetPasswordAsync`, `SetLockoutEndDateAsync(null)`, `ResetAccessFailedCountAsync`) en `src/EventosCostaRica.Infrastructure/Identidad/ServicioIdentidad.cs`
-- [ ] T046 [P] [US5] Crear `RestablecerContrasenaDto` y `RestablecerContrasenaDtoValidador` (`ReglasContrasena` + confirmación) en `src/EventosCostaRica.Application/Usuarios/`
-- [ ] T047 [US5] Implementar `ServicioAdministracionUsuarios.RestablecerContrasenaAsync` (validar → cargar → `ValidarRestablecimiento` → `RestablecerContrasenaAsync` → `MarcarCambioObligatorio` → `ActualizarDatosAsync`) en `src/EventosCostaRica.Application/Usuarios/ServicioAdministracionUsuarios.cs`
-- [ ] T048 [US5] Agregar las acciones `RestablecerContrasena` GET/POST (`{id:guid}/restablecer-contrasena`) y su ViewModel en `src/EventosCostaRica.Web/Controllers/AdminUsuariosController.cs`
-- [ ] T049 [P] [US5] Crear `Views/AdminUsuarios/RestablecerContrasena.cshtml` en `src/EventosCostaRica.Web/Views/AdminUsuarios/RestablecerContrasena.cshtml`
+- [ ] T045 [US5] Agregar `Resultado ValidarRestablecimiento(actorId)` y `void MarcarCambioObligatorio()` a `src/EventosCostaRica.Domain/Usuarios/Usuario.cs`
+- [ ] T046 [US5] Agregar `RestablecerContrasenaAsync(id, nueva)` a `IServicioIdentidad` y a `ServicioIdentidad` (`GeneratePasswordResetTokenAsync` + `ResetPasswordAsync`, `SetLockoutEndDateAsync(null)`, `ResetAccessFailedCountAsync`) en `src/EventosCostaRica.Infrastructure/Identidad/ServicioIdentidad.cs`
+- [ ] T047 [P] [US5] Crear `RestablecerContrasenaDto` y `RestablecerContrasenaDtoValidador` (`ReglasContrasena` + confirmación) en `src/EventosCostaRica.Application/Usuarios/`
+- [ ] T048 [US5] Implementar `ServicioAdministracionUsuarios.RestablecerContrasenaAsync` (validar → cargar → `ValidarRestablecimiento` → `RestablecerContrasenaAsync` → `MarcarCambioObligatorio` → `ActualizarDatosAsync`) en `src/EventosCostaRica.Application/Usuarios/ServicioAdministracionUsuarios.cs`
+- [ ] T049 [US5] Agregar las acciones `RestablecerContrasena` GET/POST (`{id:guid}/restablecer-contrasena`) y `RestablecerContrasenaViewModel` (compuesto: `UsuarioDetalleDto` + `RestablecerContrasenaDto`) en `src/EventosCostaRica.Web/Controllers/AdminUsuariosController.cs`
+- [ ] T050 [P] [US5] Crear `Views/AdminUsuarios/RestablecerContrasena.cshtml` en `src/EventosCostaRica.Web/Views/AdminUsuarios/RestablecerContrasena.cshtml`
 
 **Checkpoint**: las 5 historias de 002 funcionan.
 
@@ -187,9 +188,9 @@ Requiere completadas las fases Setup y Foundational y la US1 de
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [ ] T050 [P] Actualizar `docs/diagramas/er.md` y `clases-dominio.md` según la migración y el código; verificar `docs/diagramas/estados.md` (Usuario)
-- [ ] T051 [P] Actualizar `README.md` (patrones: transacción inmediata para invariantes, normalización de búsqueda)
-- [ ] T052 Ejecutar `dotnet build` sin warnings y `dotnet test`; validar los 12 escenarios de `quickstart.md`
+- [ ] T051 [P] Actualizar `docs/diagramas/er.md` y `clases-dominio.md` según la migración y el código; verificar `docs/diagramas/estados.md` (Usuario)
+- [ ] T052 [P] Actualizar `README.md` (patrones: transacción inmediata para invariantes, normalización de búsqueda)
+- [ ] T053 Ejecutar `dotnet build` sin warnings y `dotnet test`; validar los 12 escenarios de `quickstart.md`
 
 ---
 
@@ -205,7 +206,7 @@ Requiere completadas las fases Setup y Foundational y la US1 de
 ### Parallel Opportunities
 
 - T002, T003 y T006 en paralelo.
-- Tras la Phase 2: US2 y US5 en paralelo con US1; en Domain, cada historia toca `Usuario.cs`, así que conviene coordinar (o hacer T019, T027, T036 y T044 en secuencia).
+- Tras la Phase 2: US2 y US5 en paralelo con US1; en Domain, cada historia toca `Usuario.cs`, así que conviene coordinar (o hacer T019, T027, T037 y T045 en secuencia).
 
 ## Parallel Example: User Story 4
 
@@ -213,7 +214,7 @@ Requiere completadas las fases Setup y Foundational y la US1 de
 Task: "T033 Pruebas de Desactivar/Reactivar"
 Task: "T034 UltimoAdministradorPruebas (concurrencia)"
 Task: "T035 DesactivacionPruebas (sesión cae)"
-Task: "T040 Modal de confirmación"
+Task: "T041 Modal de confirmación"
 ```
 
 ## Implementation Strategy
