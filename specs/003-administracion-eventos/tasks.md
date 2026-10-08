@@ -55,7 +55,7 @@ Foundational; las reglas de negocio se agregan por historia.
   - FK `CategoriaId` con `DeleteBehavior.Restrict`.
   - Navegación `Zonas` como colección con campo de respaldo.
 - [ ] T010 Agregar los `DbSet` `Categorias`, `Eventos` y `Zonas` a `AppDbContext` y generar la migración `AgregarEventosYCategorias` en `src/EventosCostaRica.Infrastructure/Persistencia/`
-- [ ] T011 [P] Crear `IConsultaVentas.ContarBoletosAsync(eventoId)` en Application y la implementación `ConsultaVentas` que devuelve 0 (con un `// TODO 005` que referencia la tarea de 005 que la completa) en `src/EventosCostaRica.Application/Abstracciones/IConsultaVentas.cs` y `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/ConsultaVentas.cs`
+- [ ] T011 [P] Crear `IConsultaVentas.ContarBoletosAsync(eventoId)` en Application y la implementación `ConsultaVentas` que devuelve 0 (con un `// TODO 005 T008`) en `src/EventosCostaRica.Application/Abstracciones/IConsultaVentas.cs` y `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/ConsultaVentas.cs`
 - [ ] T012 Crear `IRepositorioEventos : IRepositorio<Evento>` (`ObtenerConZonasAsync(id, incluirEliminados)`, `ExisteNombreEnFechaAsync(nombreNormalizado, fecha, excluirId)`) e `IRepositorioCategorias : IRepositorio<Categoria>` (`ListarAsync`, `ExisteNombreAsync`) en `src/EventosCostaRica.Application/Abstracciones/`, con implementaciones en `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/` y registro en DI
 - [ ] T013 [P] Prueba de integración `EventosEsquemaPruebas`:
   - El índice único filtrado rechaza dos eventos activos con el mismo nombre y fecha.
@@ -254,7 +254,7 @@ Foundational; las reglas de negocio se agregan por historia.
 - **Phase 2** depende de 001 (Foundational y US1) y de `NormalizadorTexto` (002 T002); BLOQUEA 003, 004 y 005.
 - **US1** va primero (crea eventos). **US2 y US3** dependen de US1. **US4 y US5** dependen de US1 y conviene hacerlas después de US3 (vistas de detalle y lista).
 - **US6** es independiente tras la Phase 2 (puede ir en paralelo con US1).
-- Las reglas con ventas (US4, US5 y `Despublicar`) solo se prueban de punta a punta tras 005 T0xx (implementación real de `ConsultaVentas`); las unitarias usan dobles de prueba.
+- Las reglas con ventas (US4, US5 y `Despublicar`) solo se prueban de punta a punta tras 005 T008 (implementación real de `ConsultaVentas`); las unitarias usan dobles de prueba.
 - `Evento.cs` lo tocan T022, T029, T039 y T045: hacerlas en secuencia.
 
 ### Parallel Opportunities
