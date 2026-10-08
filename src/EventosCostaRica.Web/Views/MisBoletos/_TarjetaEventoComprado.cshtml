@@ -1,0 +1,65 @@
+@using EventosCostaRica.Application.MisBoletos
+@model EventoConBoletosDto
+@{
+    var (texto, clase) = Model.Estado switch
+    {
+        EstadoEventoComprado.EventoCancelado => ("Evento cancelado", "badge-error"),
+        EstadoEventoComprado.Finalizado => ("Finalizado", "badge-neutral"),
+        EstadoEventoComprado.Reprogramado => ("Reprogramado", "badge-info"),
+        _ => ("Vigente", "badge-success"),
+    };
+    var cancelado = Model.Estado == EstadoEventoComprado.EventoCancelado;
+}
+<article class="card sm:card-side bg-base-100 shadow overflow-hidden">
+    <a href="/eventos/@Model.EventoId" class="sm:w-56 shrink-0">
+        <partial name="_ImagenBanner" model='new Banner(Model.RutaBanner, Model.Nombre, "w-full h-36 sm:h-full object-cover")' />
+    </a>
+    <div class="card-body p-4 gap-2">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+            <h2 class="card-title text-lg"><a class="link link-hover" href="/eventos/@Model.EventoId">@Model.Nombre</a></h2>
+            <span class="badge @clase">@texto</span>
+        </div>
+        @if (Model.Estado == EstadoEventoComprado.Reprogramado)
+        {
+            <p class="font-semibold">@FormatoCostaRica.Fecha(Model.FechaInicio) · @Model.Lugar</p>
+            <p class="text-sm opacity-70">Antes: @(Model.FechaOriginal is { } original ? FormatoCostaRica.Fecha(original) : "—") · @(Model.LugarOriginal ?? "—")</p>
+        }
+        else
+        {
+            <p class="text-sm opacity-80">@FormatoCostaRica.Fecha(Model.FechaInicio) · @Model.Lugar</p>
+        }
+
+        <p class="text-sm font-semibold">@Model.CantidadBoletos @(Model.CantidadBoletos == 1 ? "boleto" : "boletos")</p>
+        <ul class="flex flex-wrap gap-2 text-sm" aria-label="Boletos de @Model.Nombre">
+            @foreach (var boleto in Model.Boletos)
+            {
+                <li class="badge badge-outline @(cancelado ? "line-through opacity-70" : "")">@boleto.Asiento · @boleto.Zona · @FormatoCostaRica.Colones(boleto.PrecioPagado)</li>
+            }
+        </ul>
+        @if (cancelado)
+        {
+            <p class="text-sm text-error">Estos boletos quedaron sin efecto porque el evento fue cancelado.</p>
+        }
+
+        <details class="collapse collapse-arrow bg-base-200 mt-1">
+            <summary class="collapse-title text-sm font-medium min-h-0 py-2">Ver compras (@Model.Compras.Count)</summary>
+            <div class="collapse-content overflow-x-auto">
+                <table class="table table-sm">
+                    <thead><tr><th>Código</th><th>Fecha de compra</th><th>Asientos</th><th class="text-right">Total</th><th></th></tr></thead>
+                    <tbody>
+                        @foreach (var compra in Model.Compras)
+                        {
+                            <tr>
+                                <td class="font-mono">@compra.Codigo</td>
+                                <td>@FormatoCostaRica.Fecha(compra.FechaCompra)</td>
+                                <td>@string.Join(", ", compra.Asientos)</td>
+                                <td class="text-right">@FormatoCostaRica.Colones(compra.Total)</td>
+                                <td><a class="link link-primary" href="/compras/@compra.Codigo">Ver comprobante</a></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </details>
+    </div>
+</article>

@@ -1,3 +1,4 @@
+using EventosCostaRica.Domain.Compras;
 using EventosCostaRica.Domain.Eventos;
 using EventosCostaRica.Infrastructure.Persistencia;
 
@@ -53,5 +54,22 @@ public static class DatosEventos
         contexto.Eventos.Add(evento);
         await contexto.SaveChangesAsync(TestContext.Current.CancellationToken);
         return evento;
+    }
+
+    /// <summary>Crea y guarda una compra directamente (sin pasar por el servicio).</summary>
+    /// <param name="contexto">Contexto.</param>
+    /// <param name="evento">Evento con zonas (seguido por el contexto).</param>
+    /// <param name="compradorId">Comprador.</param>
+    /// <param name="asientos">Asientos ("A-1").</param>
+    /// <returns>Compra guardada.</returns>
+    public static async Task<Compra> CompraAsync(AppDbContext contexto, Evento evento, Guid compradorId, params string[] asientos)
+    {
+        var ahora = evento.FechaInicio > Ahora ? Ahora : evento.FechaInicio.AddDays(-1);
+        var codigo = "ECR-" + Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
+        var resultado = Compra.Crear(evento, compradorId, asientos.Select(a => PosicionAsiento.Parsear(a).Valor).ToList(), new HashSet<PosicionAsiento>(), codigo, Guid.NewGuid(), ahora);
+        Assert.True(resultado.EsCorrecto, resultado.Mensaje);
+        contexto.Compras.Add(resultado.Valor!);
+        await contexto.SaveChangesAsync(TestContext.Current.CancellationToken);
+        return resultado.Valor!;
     }
 }
