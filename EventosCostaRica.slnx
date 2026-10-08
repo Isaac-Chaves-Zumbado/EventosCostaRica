@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EventosCostaRica.Application/EventosCostaRica.Application.csproj" />
+    <Project Path="src/EventosCostaRica.Domain/EventosCostaRica.Domain.csproj" />
+    <Project Path="src/EventosCostaRica.Infrastructure/EventosCostaRica.Infrastructure.csproj" />
+    <Project Path="src/EventosCostaRica.Web/EventosCostaRica.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EventosCostaRica.IntegrationTests/EventosCostaRica.IntegrationTests.csproj" />
+    <Project Path="tests/EventosCostaRica.UnitTests/EventosCostaRica.UnitTests.csproj" />
+  </Folder>
+</Solution>

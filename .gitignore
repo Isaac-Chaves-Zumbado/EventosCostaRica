@@ -499,3 +499,9 @@ WebAvanzada3Cuatrimestre/
 
 # Configuración local de Claude Code
 .claude/settings.local.json
+
+# Eventos Costa Rica
+src/EventosCostaRica.Web/App_Data/
+src/EventosCostaRica.Web/wwwroot/uploads/
+src/EventosCostaRica.Web/wwwroot/css/app.css
+tools/
