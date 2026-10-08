@@ -1,0 +1,41 @@
+@model RegistroClienteDto
+@{
+    ViewData["Title"] = "Registrarse";
+    var returnUrl = ViewData["ReturnUrl"] as string;
+}
+<div class="max-w-lg mx-auto card bg-base-100 shadow">
+    <div class="card-body">
+        <h1 class="card-title text-2xl">Crear cuenta</h1>
+        <partial name="_ErroresFormulario" />
+        <form method="post" asp-action="Registrarse" asp-route-returnUrl="@returnUrl" class="grid gap-3 sm:grid-cols-2" novalidate>
+            <fieldset class="fieldset">
+                <label class="label" asp-for="Nombre">Nombre</label>
+                <input class="input w-full" asp-for="Nombre" autocomplete="given-name" required maxlength="100" />
+                <span class="text-error text-sm" asp-validation-for="Nombre"></span>
+            </fieldset>
+            <fieldset class="fieldset">
+                <label class="label" asp-for="Apellidos">Apellidos</label>
+                <input class="input w-full" asp-for="Apellidos" autocomplete="family-name" required maxlength="100" />
+                <span class="text-error text-sm" asp-validation-for="Apellidos"></span>
+            </fieldset>
+            <fieldset class="fieldset sm:col-span-2">
+                <label class="label" asp-for="Correo">Correo</label>
+                <input class="input w-full" asp-for="Correo" type="email" autocomplete="email" required maxlength="150" />
+                <span class="text-error text-sm" asp-validation-for="Correo"></span>
+            </fieldset>
+            <fieldset class="fieldset">
+                <label class="label" asp-for="Contrasena">Contraseña</label>
+                <input class="input w-full" asp-for="Contrasena" type="password" autocomplete="new-password" required minlength="8" />
+                <span class="text-error text-sm" asp-validation-for="Contrasena"></span>
+            </fieldset>
+            <fieldset class="fieldset">
+                <label class="label" asp-for="ConfirmacionContrasena">Confirmar contraseña</label>
+                <input class="input w-full" asp-for="ConfirmacionContrasena" type="password" autocomplete="new-password" required />
+                <span class="text-error text-sm" asp-validation-for="ConfirmacionContrasena"></span>
+            </fieldset>
+            <p class="text-xs opacity-70 sm:col-span-2">La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula y un número.</p>
+            <button type="submit" class="btn btn-primary sm:col-span-2">Crear cuenta</button>
+        </form>
+        <p class="text-sm mt-2">¿Ya tienes cuenta? <a class="link link-primary" asp-action="IniciarSesion" asp-route-returnUrl="@returnUrl">Inicia sesión</a></p>
+    </div>
+</div>

@@ -30,17 +30,51 @@ Clean Architecture sobre .NET 10:
 | `EventosCostaRica.Application` | Servicios, DTOs, validaciones, interfaces, `Respuesta<T>` |
 | `EventosCostaRica.Infrastructure` | EF Core + SQLite, Identity, repositorios, archivos |
 | `EventosCostaRica.Web` | ASP.NET Core MVC (Razor) |
-| `EventosCostaRica.UnitTests` / `.IntegrationTests` | Pruebas xUnit |
+| `EventosCostaRica.UnitTests` | Pruebas unitarias xUnit v3 + NSubstitute (Domain y servicios) |
+| `EventosCostaRica.IntegrationTests` | Pruebas de integración: SQLite en memoria + `WebApplicationFactory` |
 
-_Se completa al crear la solución._
+Regla de dependencias: Web → Application → Domain; Infrastructure → Application y Domain.
+Diagramas en [`docs/diagramas/`](docs/diagramas/) (C4, ER, clases, estados, flujos, casos de uso).
 
 ### 3.2 Paquetes NuGet
 
-_Se completa conforme se agreguen._
+Versiones centralizadas en [`Directory.Packages.props`](Directory.Packages.props).
+
+| Paquete | Versión | Proyecto | Uso |
+|---|---|---|---|
+| Microsoft.EntityFrameworkCore.Sqlite | 10.0.12 | Infrastructure | Persistencia SQLite (Code-First) |
+| Microsoft.EntityFrameworkCore.Design | 10.0.12 | Infrastructure, Web | Migraciones |
+| Microsoft.AspNetCore.Identity.EntityFrameworkCore | 10.0.12 | Infrastructure | Usuarios, roles, contraseñas, bloqueo |
+| AutoMapper | 16.2.0 | Application | Mapeo entidad ↔ DTO (perfiles, `ProjectTo`) |
+| FluentValidation (+ DependencyInjectionExtensions) | 12.1.1 | Application | Validación de DTOs |
+| xunit.v3 | 4.0.1 | Pruebas | Framework de pruebas (Microsoft Testing Platform) |
+| NSubstitute (+ Analyzers) | 6.2.0 | Pruebas | Dobles de prueba |
+| Microsoft.AspNetCore.Mvc.Testing | 10.0.12 | IntegrationTests | `WebApplicationFactory` |
+| Microsoft.Extensions.TimeProvider.Testing | 10.10.0 | Pruebas | `FakeTimeProvider` |
+
+Front-end sin Node: Tailwind CSS 4.3.3 (CLI standalone) + daisyUI 5.7.47 (`scripts/tailwind.ps1`)
+y Alpine.js 3.17.4 (archivo local en `wwwroot/lib`).
 
 ### 3.3 Principios SOLID y patrones de diseño
 
-_Se completa conforme se implementen._
+| Principio / patrón | Dónde |
+|---|---|
+| **S**RP | Controladores delgados que solo traducen `Respuesta<T>`; reglas en entidades; validación en validadores |
+| **O**CP | Nuevos módulos se agregan con su servicio, repositorio y perfil sin modificar los existentes |
+| **L**SP | `Repositorio<T>` y repositorios específicos sustituibles por sus interfaces (pruebas con NSubstitute) |
+| **I**SP | Interfaces pequeñas por responsabilidad (`IServicioCuenta`, `IServicioPerfil`, `IRepositorioUsuarios`, `IServicioIdentidad`) |
+| **D**IP | Application define abstracciones (`IRepositorio<T>`, `IUnidadDeTrabajo`, `IServicioIdentidad`); Infrastructure las implementa |
+| Repository + Unit of Work | `IRepositorio<T>`, `IUnidadDeTrabajo`, `ITransaccion` |
+| Result | `Respuesta<T>` (Application) y `Resultado` (Domain): sin excepciones para reglas de negocio |
+| Dependency Injection / Options | Registro en `DependencyInjection.cs`; `OpcionesAdministradorInicial`, `OpcionesDatosDemo` |
+| Factory | `Usuario.RegistrarCliente`, `FabricaPrincipalUsuario` (claims de sesión) |
+| Filter / Middleware | `FiltroCambioContrasenaObligatorio`, `ManejadorExcepcionesGlobal` (`IExceptionHandler`) |
+
+## 4. Cómo ejecutar
+
+Ver [`specs/001-acceso-usuarios/quickstart.md`](specs/001-acceso-usuarios/quickstart.md):
+`./scripts/tailwind.ps1`, configurar user-secrets del administrador inicial, `dotnet test` y
+`dotnet run --project src/EventosCostaRica.Web`.
 
 ## Flujo de trabajo
 
