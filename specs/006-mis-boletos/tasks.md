@@ -56,7 +56,7 @@ Requiere 001 (Foundational, US1), 003 (Phase 2), 004 (T002 `FormatoCostaRica`, U
 
 - [ ] T007 [US1] Implementar `RepositorioMisBoletos.ListarAsync` en dos consultas `AsNoTracking` (research R1), en `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/RepositorioMisBoletos.cs`:
   1. Ids de eventos con `Compras WHERE CompradorId = @usuario` agrupados por `EventoId`, filtrados por Próximos (`FechaInicio > ahora`, ascendente; Pasados llega en T016) y paginados de 10 en 10, más el total.
-  2. Datos del evento, compras y boletos (asiento "A-5", zona, `PrecioPagado`) de esos ids.
+  2. `ProjectTo` con `PerfilMapeoMisBoletos` (en `src/EventosCostaRica.Application/MisBoletos/PerfilMapeoMisBoletos.cs`) de los datos del evento y de las compras con boletos (asiento "A-5", zona, `PrecioPagado`) de esos ids.
   - Implementar también `TieneComprasAsync`.
 - [ ] T008 [US1] Implementar `ServicioMisBoletos.ObtenerAsync` (filtro inválido → Próximos, página 1; `TieneCompras`; 200) y registrarlo en DI, en `src/EventosCostaRica.Application/MisBoletos/ServicioMisBoletos.cs`
 - [ ] T009 [US1] Implementar la acción `Index` GET (`?pestana=proximos|pasados&pagina=`) en `src/EventosCostaRica.Web/Controllers/MisBoletosController.cs`
