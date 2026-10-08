@@ -23,7 +23,7 @@ Requiere 001 (Foundational, US1) y 003 (Phase 2 y US2 para tener eventos publica
 
 ## Phase 1: Setup
 
-- [ ] T001 Crear la rama `feature/004-cartelera-detalle` desde `dev`; verificar que existen eventos publicados (datos demo de 003 T056 o creados a mano)
+- [ ] T001 Crear la rama `feature/004-cartelera-detalle` desde `dev`; verificar que existen eventos publicados (datos demo de 003 T059 o creados a mano)
 
 ---
 
