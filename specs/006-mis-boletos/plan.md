@@ -38,7 +38,7 @@ identifica su próximo evento en menos de 10 s (SC-001)
 | Principio / sección | Cumplimiento | Estado |
 |---|---|---|
 | I. Clean Architecture | `MisBoletosController` delgado → `IServicioMisBoletos` → `IRepositorioMisBoletos` (lectura) | ✅ |
-| I. AutoMapper | No aplica: proyección directa a DTO en la consulta | ✅ |
+| I. AutoMapper | `PerfilMapeoMisBoletos`: `ProjectTo` de `Evento` → datos de la tarjeta y de `Compra` → `CompraResumenDto` con `BoletoDto` (vía `Boleto.Zona`) (001 R19) | ✅ |
 | II. `Respuesta<T>` | `ObtenerAsync` devuelve `Respuesta<MisBoletosDto>`; comprobante ajeno → 404 (005) | ✅ |
 | III. Integridad | Los boletos nunca se borran; los de eventos cancelados se muestran con su estado | ✅ |
 | IV. Calidad | `AsNoTracking`, dos consultas acotadas, async | ✅ |
@@ -118,4 +118,6 @@ propio (mismo patrón que la cartelera de 004).
 
 ## Complexity Tracking
 
-Sin violaciones que justificar.
+| Desviación | Por qué se necesita | Alternativa más simple descartada porque |
+|---|---|---|
+| Repositorio de lectura `IRepositorioMisBoletos` que no corresponde a un agregado | La pantalla agrupa compras y boletos del usuario por evento, cruzando los agregados `Compra` y `Evento` | Cargar las compras completas desde `IRepositorioCompras` y agrupar en memoria rompe la paginación por evento y trae más datos de los necesarios |

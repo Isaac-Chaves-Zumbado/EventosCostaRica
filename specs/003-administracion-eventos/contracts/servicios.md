@@ -61,6 +61,8 @@ public interface IRepositorioCategorias : IRepositorio<Categoria>
 public interface IConsultaVentas  // implementada en Infrastructure; la tabla Boletos llega en 005
 {
     Task<int> ContarBoletosAsync(int eventoId, CancellationToken ct);
+    Task<IReadOnlyDictionary<int, int>> ContarPorEventosAsync(IReadOnlyCollection<int> eventoIds, CancellationToken ct);
+    Task<IReadOnlyDictionary<int, int>> ContarPorZonaAsync(int eventoId, CancellationToken ct); // zonaId → vendidos
 }
 
 public interface IAlmacenamientoArchivos

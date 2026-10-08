@@ -49,7 +49,7 @@ pantallas en total
 |---|---|---|
 | I. Clean Architecture | 6 proyectos; Domain sin dependencias; `IServicioIdentidad`, `IRepositorioUsuarios`, `IRepositorio<T>` e `IUnidadDeTrabajo` en Application; `ApplicationUser` en Infrastructure; controladores delgados con `ControladorBase` | ✅ |
 | I. Abstracciones externas | `TimeProvider` + `RelojCostaRica`; identidad detrás de `IServicioIdentidad` | ✅ |
-| I. AutoMapper | Perfil `PerfilMapeoCuentas` (`Usuario` → `PerfilDto` y `SesionDto`) | ✅ |
+| I. AutoMapper y DTOs | Perfil `PerfilMapeoCuentas` (`Usuario` → `PerfilDto` y `SesionDto`); formularios simples enlazados a DTOs y ViewModel solo en Mi perfil (compuesto); decisión transversal de vistas y `ProjectTo` en research R19 | ✅ |
 | II. `Respuesta<T>` | Todos los servicios la devuelven; códigos 200/400/401/403/404/409/500 | ✅ |
 | II. Errores | `IExceptionHandler` global con `ILogger`; las reglas devuelven `Resultado` | ✅ |
 | II. Validación | FluentValidation en Application; reglas de perfil en `Usuario` | ✅ |
@@ -60,8 +60,7 @@ pantallas en total
 | Seguridad | Identity con cookie HttpOnly/Secure; antiforgery global; políticas por rol; registro solo de Clientes; mitigación de open redirect | ✅ |
 
 **Re-check post-diseño**: sin violaciones. La entidad `Usuario` de Domain se persiste a través
-de Identity y no de `IRepositorio<T>`. Es coherente con el principio I, que pide Identity detrás
-de `IServicioIdentidad`, así que no requiere Complexity Tracking.
+de Identity y no de `IRepositorio<T>`; la desviación queda justificada en Complexity Tracking.
 
 ## Diagramas de secuencia
 
@@ -248,4 +247,6 @@ la constitución (principio I). Los módulos se organizan por funcionalidad dent
 
 ## Complexity Tracking
 
-Sin violaciones que justificar.
+| Desviación | Por qué se necesita | Alternativa más simple descartada porque |
+|---|---|---|
+| `IRepositorioUsuarios` no hereda de `IRepositorio<T>` | `Usuario` se persiste a través de Identity (`UserManager`), que gestiona hash, lockout y security stamp | Un `IRepositorio<Usuario>` genérico sobre `AspNetUsers` saltaría las reglas de Identity y duplicaría su lógica |

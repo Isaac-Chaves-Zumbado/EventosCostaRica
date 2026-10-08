@@ -7,14 +7,15 @@ Base técnica en [001/research.md](../001-acceso-usuarios/research.md); entidade
 
 ## R1. Consulta de cartelera (FR-002, FR-003, SC-002)
 
-- **Decisión**: el repositorio de lectura `IRepositorioCartelera` proyecta con `AsNoTracking`
-  directamente a `EventoTarjetaDto`. Condiciones: `EstadoAdministrado == Publicado`,
-  `!Eliminado` (filtro global) y `FechaInicio > ahora`. Columnas calculadas en SQL:
-  `PrecioDesde = MIN(Zonas.Precio)`, `Vendidos = COUNT(Boletos)` y `Agotado = Vendidos >= Filas * AsientosPorFila`.
-  Orden `FechaInicio` ascendente; 12 por página; la página fuera de rango se ajusta (002 R2).
-  Usa el índice (`EstadoAdministrado`, `Eliminado`, `FechaInicio`) de 003.
-- **Razón**: una consulta por página, sin cargar entidades; con 100 eventos responde en
-  milisegundos (SC-002 pide menos de 2 s).
+- **Decisión** (001 R19): el repositorio de lectura `IRepositorioCartelera` filtra con
+  `EstadoAdministrado == Publicado`, `!Eliminado` (filtro global) y `FechaInicio > ahora`, ordena
+  por `FechaInicio` ascendente, pagina de 12 en 12 (la página fuera de rango se ajusta, 002 R2) y
+  proyecta con `ProjectTo<EventoTarjetaDto>` (perfil `PerfilMapeoCartelera`, con
+  `PrecioDesde = Zonas.Min(z => z.Precio)` traducido a SQL). Los vendidos de los ≤ 12 eventos
+  se obtienen con `IConsultaVentas.ContarPorEventosAsync(ids)` y `Agotado = vendidos >= Filas *
+  AsientosPorFila`. Usa el índice (`EstadoAdministrado`, `Eliminado`, `FechaInicio`) de 003.
+- **Razón**: dos consultas acotadas por página, sin cargar entidades; con 100 eventos
+  responde en milisegundos (SC-002 pide menos de 2 s).
 
 ## R2. Búsqueda y filtro de categoría (FR-004, US2)
 
@@ -67,6 +68,7 @@ Base técnica en [001/research.md](../001-acceso-usuarios/research.md); entidade
 
 ## R7. Disponibilidad mostrada (Assumptions)
 
-- **Decisión**: el detalle calcula los disponibles por zona en SQL (capacidad de la zona =
-  filas de la zona × asientos por fila, menos sus boletos). Es la foto del momento; la garantía
+- **Decisión**: el detalle se proyecta con `ProjectTo<EventoDetallePublicoDto>` y los
+  vendidos por zona salen de `IConsultaVentas.ContarPorZonaAsync(eventoId)`; disponibles de la
+  zona = (filas de la zona × asientos por fila) − vendidos de la zona. Es la foto del momento; la garantía
   final está en la confirmación de 005.

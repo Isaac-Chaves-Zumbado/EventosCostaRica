@@ -221,8 +221,8 @@ evento existente la conserva.
 - **FR-008**: Solo eventos publicados, no agotados y no finalizados MUST admitir ventas.
 - **FR-009**: Un evento MUST poder regresar a Borrador solo si no tiene boletos vendidos.
 - **FR-010**: Con boletos vendidos, el sistema MUST bloquear la modificación de filas, asientos
-  por fila y rangos de zonas, y permitir editar datos descriptivos, fecha/lugar (a futuro) y
-  precios.
+  por fila, rangos y nombres de zonas, y permitir editar datos descriptivos, fecha/lugar (a
+  futuro) y precios.
 - **FR-011**: Cada boleto MUST conservar el precio pagado; los cambios de precio aplican solo a
   compras posteriores.
 - **FR-012**: Cambiar fecha o lugar de un evento con ventas MUST marcarlo como Reprogramado,

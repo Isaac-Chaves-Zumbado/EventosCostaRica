@@ -38,7 +38,7 @@ administrador.
 - [ ] T002 Crear la solución `EventosCostaRica.slnx` y los proyectos `src/EventosCostaRica.Domain` (classlib), `src/EventosCostaRica.Application` (classlib), `src/EventosCostaRica.Infrastructure` (classlib), `src/EventosCostaRica.Web` (mvc), `tests/EventosCostaRica.UnitTests` y `tests/EventosCostaRica.IntegrationTests` (xUnit v3); borrar `Class1.cs` y el `HomeController` y las vistas de ejemplo de la plantilla
 - [ ] T003 Configurar referencias entre proyectos en los `.csproj`: Application → Domain; Infrastructure → Application y Domain; Web → Application e Infrastructure; UnitTests → Domain y Application; IntegrationTests → Web e Infrastructure (Domain no referencia nada)
 - [ ] T004 [P] Crear `Directory.Build.props` con `TargetFramework=net10.0`, `Nullable=enable`, `ImplicitUsings=enable`, `TreatWarningsAsErrors=true`, `AnalysisLevel=latest-recommended`, `EnforceCodeStyleInBuild=true`, `GenerateDocumentationFile=true` y `ManagePackageVersionsCentrally=true`
-- [ ] T005 [P] Crear `Directory.Packages.props` con las versiones de research R1: Microsoft.EntityFrameworkCore.Sqlite/Design/Tools 10.0.12, Microsoft.AspNetCore.Identity.EntityFrameworkCore 10.0.12, AutoMapper 16.2.0, FluentValidation y FluentValidation.DependencyInjectionExtensions 12.1.1, xunit.v3 4.0.1, xunit.runner.visualstudio 4.0.0, Microsoft.NET.Test.Sdk 18.10.1, NSubstitute 6.2.0, NSubstitute.Analyzers.CSharp 1.0.17, Microsoft.AspNetCore.Mvc.Testing 10.0.12, Microsoft.Extensions.TimeProvider.Testing (última 10.x estable) y coverlet.collector 10.1.0; agregar los `PackageReference` sin versión en cada proyecto
+- [ ] T005 [P] Crear `Directory.Packages.props` con las versiones de research R1: Microsoft.EntityFrameworkCore.Sqlite/Design/Tools 10.0.12, Microsoft.AspNetCore.Identity.EntityFrameworkCore 10.0.12, AutoMapper 16.2.0, FluentValidation y FluentValidation.DependencyInjectionExtensions 12.1.1, xunit.v3 4.0.1, xunit.runner.visualstudio 4.0.0, Microsoft.NET.Test.Sdk 18.10.1, NSubstitute 6.2.0, NSubstitute.Analyzers.CSharp 1.0.17, Microsoft.AspNetCore.Mvc.Testing 10.0.12, Microsoft.Extensions.TimeProvider.Testing 10.10.0 y coverlet.collector 10.1.0; agregar los `PackageReference` sin versión en cada proyecto
 - [ ] T006 [P] Crear `.editorconfig` con las convenciones del principio IV (PascalCase en tipos y miembros, `_camelCase` en campos privados, prefijo `I` en interfaces, sufijo `Async`, `var` cuando el tipo es evidente, llaves obligatorias, indentación de 4 espacios)
 - [ ] T007 [P] Agregar a `.gitignore`: `src/EventosCostaRica.Web/App_Data/`, `src/EventosCostaRica.Web/wwwroot/uploads/`, `src/EventosCostaRica.Web/wwwroot/css/app.css` y `tools/`
 - [ ] T008 [P] Crear `scripts/tailwind.ps1`, que descarga a `tools/` `tailwindcss-windows-x64.exe` v4.3.3 (GitHub releases de tailwindlabs/tailwindcss), `daisyui.mjs` y `daisyui-theme.mjs` v5.7.47 (releases de saadeghi/daisyui), y admite el parámetro `-Watch` para compilar en modo observación
@@ -70,7 +70,7 @@ administrador.
 - [ ] T020 Implementar `Repositorio<T>`, `UnidadDeTrabajo` y `Transaccion` (envuelve `IDbContextTransaction` de `Database.BeginTransactionAsync`; no diferida = `BEGIN IMMEDIATE`) en `src/EventosCostaRica.Infrastructure/Persistencia/`
 - [ ] T021 [P] Crear `DescriptorErroresIdentidad : IdentityErrorDescriber` con todos los mensajes en español (contraseña corta, sin mayúscula, sin minúscula, sin dígito, correo duplicado, concurrencia) en `src/EventosCostaRica.Infrastructure/Identidad/DescriptorErroresIdentidad.cs`
 - [ ] T022 Crear `AgregarInfrastructure(IServiceCollection, IConfiguration, IHostEnvironment)` en `src/EventosCostaRica.Infrastructure/DependencyInjection.cs`. Debe registrar:
-  - SQLite con `Data Source=App_Data/eventos.db` relativo al `ContentRoot`.
+  - SQLite con la cadena `ConnectionStrings:Predeterminada` (`Data Source=App_Data/eventos.db`), resuelta relativa al `ContentRoot`.
   - `AddIdentity<ApplicationUser, IdentityRole<Guid>>` con contraseña de `RequiredLength=8`, dígito, minúscula y mayúscula, `RequireNonAlphanumeric=false`; lockout de 5 intentos y 15 min con `AllowedForNewUsers=true`; `RequireUniqueEmail=true`; `AddDefaultTokenProviders` y `AddErrorDescriber<DescriptorErroresIdentidad>`.
   - `SecurityStampValidatorOptions.ValidationInterval=TimeSpan.Zero` (research R5).
   - `ConfigureApplicationCookie` con 30 min, `SlidingExpiration`, `HttpOnly`, `SecurePolicy=Always`, `SameSite=Lax` y las rutas `/cuenta/iniciar-sesion` y `/cuenta/acceso-denegado` (research R4).
@@ -123,11 +123,13 @@ administrador.
   - Al reiniciar (ejecutar el inicializador dos veces) no hay duplicados.
   - Con demo habilitado existen 2 clientes.
   - Sin `AdministradorInicial` y sin admins, el arranque falla con un error claro.
+  - Con demo habilitada y sin `DatosDemo:ContrasenaClientes`, el arranque falla con un error claro.
+  - El `PasswordHash` guardado nunca es igual a la contraseña en texto plano (SC-005).
   - Archivo: `tests/EventosCostaRica.IntegrationTests/Persistencia/SemillaPruebas.cs`.
 
 ### Implementation for User Story 6
 
-- [ ] T036 [P] [US6] Crear `OpcionesAdministradorInicial` (`Correo`, `Contrasena`, `Nombre`, `Apellidos`) y `OpcionesDatosDemo` (`Habilitado`) con validación `IValidateOptions` (correo y contraseña obligatorios solo si no existe ningún administrador) en `src/EventosCostaRica.Infrastructure/Semilla/Opciones.cs`
+- [ ] T036 [P] [US6] Crear `OpcionesAdministradorInicial` (`Correo`, `Contrasena`, `Nombre`, `Apellidos`) y `OpcionesDatosDemo` (`Habilitado`, `ContrasenaClientes`) con validación `IValidateOptions` (correo y contraseña del admin obligatorios solo si no existe ningún administrador; `ContrasenaClientes` obligatoria si `Habilitado`) en `src/EventosCostaRica.Infrastructure/Semilla/Opciones.cs`
 - [ ] T037 [US6] Extender `InicializadorBaseDatos` para crear el administrador inicial (rol Administrador, `Activo=true`, `DebeCambiarContrasena=false`, `FechaRegistro` desde `RelojCostaRica`) si no existe ningún usuario con rol Administrador, y para crear 2 clientes demo (correos `cliente1@eventoscr.test` y `cliente2@eventoscr.test`) solo si `DatosDemo.Habilitado`, de forma idempotente por correo, en `src/EventosCostaRica.Infrastructure/Semilla/InicializadorBaseDatos.cs`
 - [ ] T038 [P] [US6] Configurar `appsettings.json` (`DatosDemo:Habilitado=false`, `ConnectionStrings:Predeterminada="Data Source=App_Data/eventos.db"`) y `appsettings.Development.json` (`DatosDemo:Habilitado=true`); agregar `UserSecretsId` al `.csproj` de Web; las contraseñas de los clientes demo se toman de `DatosDemo:ContrasenaClientes` (user-secrets) en `src/EventosCostaRica.Web/`
 - [ ] T039 [US6] Registrar `OpcionesAdministradorInicial` y `OpcionesDatosDemo` con `ValidateOnStart` en `src/EventosCostaRica.Infrastructure/DependencyInjection.cs`
@@ -144,7 +146,7 @@ administrador.
 
 ### Tests for User Story 1
 
-- [ ] T040 [P] [US1] Prueba unitaria `ServicioCuentaInicioSesionPruebas`: con `IServicioIdentidad` sustituido, `CredencialesInvalidas` → 401 "Correo o contraseña incorrectos", `Bloqueado` → 403, `Desactivado` → 403 "Tu cuenta está desactivada. Contacta a un administrador", `Exitoso` → 200 con `SesionDto`, campos vacíos → 400, en `tests/EventosCostaRica.UnitTests/Application/ServicioCuentaInicioSesionPruebas.cs`
+- [ ] T040 [P] [US1] Prueba unitaria `ServicioCuentaInicioSesionPruebas`: con `IServicioIdentidad` sustituido, `CredencialesInvalidas` → 401 "Correo o contraseña incorrectos", `Bloqueado` → 403, `Desactivado` → 403 "Tu cuenta está desactivada. Contacta a un administrador", `Exitoso` → 200 con `SesionDto`, campos vacíos → 400, y `CerrarSesionAsync` → 200, en `tests/EventosCostaRica.UnitTests/Application/ServicioCuentaInicioSesionPruebas.cs`
 - [ ] T041 [P] [US1] Prueba de integración `AutenticacionPruebas`:
   - Login correcto y logout.
   - Login de un usuario desactivado con contraseña correcta muestra el mensaje de desactivado.
@@ -169,12 +171,12 @@ administrador.
 - [ ] T048 [US1] Crear `ValidadorSesion` (evento `OnValidatePrincipal`: ejecuta `SecurityStampValidator.ValidatePrincipalAsync`; si el usuario está inactivo o el principal fue rechazado, cierra la sesión y redirige a `/cuenta/iniciar-sesion?motivo=desactivada|sesion-cerrada`) y conectarlo en la configuración de la cookie, en `src/EventosCostaRica.Infrastructure/Identidad/ValidadorSesion.cs`
 - [ ] T049 [P] [US1] Crear `PerfilMapeoCuentas` (`Usuario` → `SesionDto`, `NombreCompleto = Nombre + " " + Apellidos`) en `src/EventosCostaRica.Application/Cuentas/PerfilMapeoCuentas.cs`
 - [ ] T050 [US1] Crear `IServicioCuenta` y `ServicioCuenta` con `IniciarSesionAsync` (valida → `IServicioIdentidad` → traduce a 200/401/403) y `CerrarSesionAsync`, con `///`, en `src/EventosCostaRica.Application/Cuentas/ServicioCuenta.cs`
-- [ ] T051 [US1] Crear `IniciarSesionViewModel` y `CuentaController`:
+- [ ] T051 [US1] Crear `CuentaController` (las vistas se enlazan a `IniciarSesionDto`; `returnUrl` es parámetro de la acción, research R19):
   - Acciones: `IniciarSesion` GET/POST, `CerrarSesion` POST y `AccesoDenegado` GET.
   - Con sesión iniciada → redirige a `/`.
   - `returnUrl` solo si `Url.IsLocalUrl` → `LocalRedirect`.
   - Si `DebeCambiarContrasena` → redirige a `/cuenta/cambiar-contrasena-obligatoria`.
-  - Archivos: `src/EventosCostaRica.Web/Controllers/CuentaController.cs` y `Models/Cuentas/IniciarSesionViewModel.cs`.
+  - Archivo: `src/EventosCostaRica.Web/Controllers/CuentaController.cs`.
 - [ ] T052 [P] [US1] Crear las vistas:
   - `Views/Cuenta/IniciarSesion.cshtml`: formulario con `required` y `type=email`, mensaje según `motivo` y enlace a Registrarse que conserva `returnUrl`.
   - `Views/Cuenta/AccesoDenegado.cshtml`: "Acceso denegado".
@@ -218,7 +220,7 @@ administrador.
   4. `CrearUsuarioAsync`; si choca por carrera → 409.
   5. `IniciarSesionDirectaAsync` → 200.
   - Archivo: `src/EventosCostaRica.Application/Cuentas/ServicioCuenta.cs`.
-- [ ] T060 [US2] Agregar las acciones `Registrarse` GET/POST (con sesión → `/`; conserva los datos escritos y `returnUrl`) y `RegistroViewModel` en `src/EventosCostaRica.Web/Controllers/CuentaController.cs`
+- [ ] T060 [US2] Agregar las acciones `Registrarse` GET/POST enlazadas a `RegistroClienteDto` (con sesión → `/`; conserva los datos escritos; `returnUrl` como parámetro) en `src/EventosCostaRica.Web/Controllers/CuentaController.cs`
 - [ ] T061 [P] [US2] Crear `Views/Cuenta/Registrarse.cshtml` con validación HTML5 y lista de reglas de contraseña en `src/EventosCostaRica.Web/Views/Cuenta/Registrarse.cshtml`
 
 **Checkpoint**: registro y login de clientes funcionan de forma independiente.
@@ -298,10 +300,10 @@ administrador.
 - [ ] T072 [P] [US5] Crear `PerfilDto`, `ActualizarPerfilDto`, `CambiarContrasenaDto` (`ContrasenaActual`, `NuevaContrasena`, `ConfirmacionContrasena`) y sus validadores (reutilizan `ReglasContrasena`) en `src/EventosCostaRica.Application/Cuentas/`
 - [ ] T073 [US5] Agregar a `ServicioIdentidad` `ActualizarDatosAsync(usuario)` (sincroniza los datos con `ApplicationUser`) y `CambiarContrasenaAsync(id, actual, nueva)` (`ChangePasswordAsync` + `RefreshSignInAsync` de la sesión actual; el stamp nuevo invalida las otras sesiones) en `src/EventosCostaRica.Infrastructure/Identidad/ServicioIdentidad.cs`
 - [ ] T074 [US5] Crear `IServicioPerfil` y `ServicioPerfil` (`ObtenerPerfilAsync`, `ActualizarPerfilAsync`, `CambiarContrasenaAsync`) y agregar `ServicioCuenta.CambiarContrasenaObligatoriaAsync` (exige una nueva distinta de la actual y llama a `usuario.MarcarContrasenaCambiada()` + `ActualizarDatosAsync` + `RefrescarSesionAsync`) en `src/EventosCostaRica.Application/Cuentas/`
-- [ ] T075 [US5] Crear `PerfilController` (`/perfil` GET y POST, `/perfil/contrasena` POST, política `UsuarioAutenticado`) y `PerfilViewModel` en `src/EventosCostaRica.Web/Controllers/PerfilController.cs`
+- [ ] T075 [US5] Crear `PerfilController` (`/perfil` GET y POST con `ActualizarPerfilDto`, `/perfil/contrasena` POST con `CambiarContrasenaDto`, política `UsuarioAutenticado`) y `PerfilViewModel` (pantalla compuesta: `PerfilDto` + `CambiarContrasenaDto`) en `src/EventosCostaRica.Web/Controllers/PerfilController.cs`
 - [ ] T076 [P] [US5] Crear `Views/Perfil/Index.cshtml` (datos con correo y rol de solo lectura, y formulario de contraseña) en `src/EventosCostaRica.Web/Views/Perfil/Index.cshtml`
 - [ ] T077 [US5] Crear `FiltroCambioContrasenaObligatorio` (filtro global: si el claim `debe_cambiar_contrasena` es "true", redirige salvo en `CambiarContrasenaObligatoria`, `CerrarSesion` y `Error`) y registrarlo en `Program.cs`, en `src/EventosCostaRica.Web/Filtros/FiltroCambioContrasenaObligatorio.cs`
-- [ ] T078 [US5] Agregar las acciones `CambiarContrasenaObligatoria` GET/POST a `CuentaController` y la vista `Views/Cuenta/CambiarContrasenaObligatoria.cshtml` en `src/EventosCostaRica.Web/`
+- [ ] T078 [US5] Agregar las acciones `CambiarContrasenaObligatoria` GET/POST (enlazadas a `CambiarContrasenaDto`) a `CuentaController` y la vista `Views/Cuenta/CambiarContrasenaObligatoria.cshtml` en `src/EventosCostaRica.Web/`
 
 **Checkpoint**: las 6 historias de 001 funcionan y se prueban de forma independiente.
 

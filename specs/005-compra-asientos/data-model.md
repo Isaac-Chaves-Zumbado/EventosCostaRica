@@ -19,6 +19,7 @@ como letra A–J). `static Resultado<PosicionAsiento> Parsear(string)`.
 | `Total` | `int` | Suma de `PrecioPagado` de sus boletos (SC-003) |
 | `TokenIdempotencia` | `Guid` | Único junto con `CompradorId` |
 | `Boletos` | `List<Boleto>` | ≥ 1 |
+| `Evento` | `Evento` | Navegación de solo lectura (para `ProjectTo` del comprobante y Mis boletos) |
 
 **Método de creación (reglas)**:
 
@@ -41,6 +42,7 @@ como letra A–J). `static Resultado<PosicionAsiento> Parsear(string)`.
 | `CompraId` | `int` | FK → `Compras` (Restrict) |
 | `EventoId` | `int` | FK → `Eventos`; copia de la compra, para el índice único |
 | `ZonaId` | `int` | FK → `Zonas` (Restrict: una zona con boletos no se borra) |
+| `Zona` | `Zona` | Navegación de solo lectura (nombre de zona en proyecciones) |
 | `Fila` | `int` | 1–10 |
 | `Numero` | `int` | 1–10 |
 | `PrecioPagado` | `int` | Precio de la zona al confirmar; nunca cambia (003 R4) |

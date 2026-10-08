@@ -39,7 +39,7 @@ gráficos obligatorios
 | Principio / sección | Cumplimiento | Estado |
 |---|---|---|
 | I. Clean Architecture | `ReportesController` delgado → `IServicioReportes` → `IRepositorioReportes`; `EscritorCsv` en Application (sin E/S) y el controlador solo devuelve `File(...)` | ✅ |
-| I. AutoMapper | No aplica: agregaciones proyectadas en la consulta | ✅ |
+| I. AutoMapper | Sin mapeo entidad → DTO: las consultas devuelven filas agregadas (`GROUP BY`) que el servicio compone; justificado en Complexity Tracking | ✅ |
 | II. `Respuesta<T>` | Los 6 métodos, incluidas las exportaciones (`Respuesta<ArchivoGeneradoDto>`) | ✅ |
 | II. Validación | `FiltroRangoFechasDtoValidador` (Desde ≤ Hasta) y `FiltroOcupacionDtoValidador` | ✅ |
 | III. Integridad | Ingresos con `PrecioPagado`; cancelados separados; fechas en hora de Costa Rica | ✅ |
@@ -144,4 +144,7 @@ el CSV se genera en Application para poder probarlo sin servidor web.
 
 ## Complexity Tracking
 
-Sin violaciones que justificar.
+| Desviación | Por qué se necesita | Alternativa más simple descartada porque |
+|---|---|---|
+| Repositorio de lectura `IRepositorioReportes` que no corresponde a un agregado | Los reportes agregan datos de `Evento`, `Zona`, `Categoria`, `Compra` y `Boleto` | Calcular desde los repositorios por agregado cargaría miles de boletos en memoria (SC-001) |
+| Proyección LINQ de filas agregadas sin AutoMapper | Las filas `*FilaDto` son resultados de `COUNT` y `SUM` por grupo, no representaciones de una entidad | Un perfil de AutoMapper no aplica a resultados de `GROUP BY`; forzarlo agregaría tipos intermedios sin valor |

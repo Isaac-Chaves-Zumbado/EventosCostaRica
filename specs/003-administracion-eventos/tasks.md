@@ -55,7 +55,7 @@ Foundational; las reglas de negocio se agregan por historia.
   - FK `CategoriaId` con `DeleteBehavior.Restrict`.
   - Navegación `Zonas` como colección con campo de respaldo.
 - [ ] T010 Agregar los `DbSet` `Categorias`, `Eventos` y `Zonas` a `AppDbContext` y generar la migración `AgregarEventosYCategorias` en `src/EventosCostaRica.Infrastructure/Persistencia/`
-- [ ] T011 [P] Crear `IConsultaVentas.ContarBoletosAsync(eventoId)` en Application y la implementación `ConsultaVentas` que devuelve 0 (con un `// TODO 005 T008`) en `src/EventosCostaRica.Application/Abstracciones/IConsultaVentas.cs` y `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/ConsultaVentas.cs`
+- [ ] T011 [P] Crear `IConsultaVentas` (`ContarBoletosAsync(eventoId)`, `ContarPorEventosAsync(ids)`, `ContarPorZonaAsync(eventoId)`) en Application y la implementación `ConsultaVentas` que devuelve 0 o diccionarios vacíos (con un `// TODO 005 T008`) en `src/EventosCostaRica.Application/Abstracciones/IConsultaVentas.cs` y `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/ConsultaVentas.cs`
 - [ ] T012 Crear `IRepositorioEventos : IRepositorio<Evento>` (`ObtenerConZonasAsync(id, incluirEliminados)`, `ExisteNombreEnFechaAsync(nombreNormalizado, fecha, excluirId)`) e `IRepositorioCategorias : IRepositorio<Categoria>` (`ListarAsync`, `ExisteNombreAsync`) en `src/EventosCostaRica.Application/Abstracciones/`, con implementaciones en `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/` y registro en DI
 - [ ] T013 [P] Prueba de integración `EventosEsquemaPruebas`:
   - El índice único filtrado rechaza dos eventos activos con el mismo nombre y fecha.
@@ -101,13 +101,13 @@ Foundational; las reglas de negocio se agregan por historia.
 
 ### Implementation for User Story 1
 
-- [ ] T022 [US1] Implementar en `Evento` `static Resultado<Evento> Crear(datos, distribucion, ahora)` (nombre 3–150, descripción ≤2.000, lugar 3–200, fecha futura, deriva `NombreNormalizado`, `FechaDia` y `BusquedaNormalizada`, estado Borrador, `FechaCreacion`) y `Resultado DefinirDistribucion(filas, asientosPorFila, zonas)` con todas las reglas de research R2 en `src/EventosCostaRica.Domain/Eventos/Evento.cs`
+- [ ] T022 [US1] Implementar en `Evento` `static Resultado<Evento> Crear(datos, categoria, distribucion, ahora)` (nombre 3–150, descripción ≤2.000, lugar 3–200, categoría activa → si no "La categoría seleccionada no está activa", fecha futura, deriva `NombreNormalizado`, `FechaDia` y `BusquedaNormalizada`, estado Borrador, `FechaCreacion`) y `Resultado DefinirDistribucion(filas, asientosPorFila, zonas)` con todas las reglas de research R2 en `src/EventosCostaRica.Domain/Eventos/Evento.cs`
 - [ ] T023 [P] [US1] Crear `EventoFormularioDtoValidador` y `ZonaFormularioDtoValidador` (formato y rangos; las reglas de cobertura quedan en Domain) en `src/EventosCostaRica.Application/Eventos/Validadores/`
 - [ ] T024 [P] [US1] Crear `PerfilMapeoEventos` (`Evento`/`Zona` ↔ `EventoFormularioDto`/`ZonaFormularioDto`, `Evento` → `EventoAdminDetalleDto`) en `src/EventosCostaRica.Application/Eventos/PerfilMapeoEventos.cs`
 - [ ] T025 [US1] Implementar `ServicioAdministracionEventos.CrearAsync`:
   1. Validar.
-  2. Verificar que la categoría existe y está activa (400 si no).
-  3. `Evento.Crear` → 400.
+  2. Cargar la categoría (inexistente → 400).
+  3. `Evento.Crear(datos, categoria, …)`: la regla de categoría activa vive en Domain → 400.
   4. `ExisteNombreEnFechaAsync` → 409.
   5. Si hay banner, `GuardarBannerAsync` (400 si falla) y `AsignarBanner`.
   6. Guardar; si se viola el índice único por carrera → 409 y se elimina el banner recién guardado.
@@ -129,12 +129,13 @@ Foundational; las reglas de negocio se agregan por historia.
 ### Tests for User Story 2
 
 - [ ] T028 [P] [US2] Prueba unitaria de `Publicar` (sin banner → "Agrega un banner antes de publicar"; fecha pasada; no borrador) y `Despublicar` (con ventas → "No se puede despublicar un evento con boletos vendidos") en `tests/EventosCostaRica.UnitTests/Domain/EventoPublicacionPruebas.cs`
+- [ ] T029 [P] [US2] Prueba unitaria `ServicioAdministracionEventosPublicacionPruebas`: `PublicarAsync` → 404, 400 (sin banner, fecha pasada) y 200 "Evento publicado"; `DespublicarAsync` → 404, 400 con ventas (usa `IConsultaVentas` sustituido) y 200, en `tests/EventosCostaRica.UnitTests/Application/ServicioAdministracionEventosPublicacionPruebas.cs`
 
 ### Implementation for User Story 2
 
-- [ ] T029 [US2] Implementar `Resultado Publicar(ahora)`, `Resultado Despublicar(boletosVendidos)` y `string? AsignarBanner(ruta)` (devuelve la ruta anterior) en `src/EventosCostaRica.Domain/Eventos/Evento.cs`
-- [ ] T030 [US2] Implementar `PublicarAsync` (200 "Evento publicado") y `DespublicarAsync` (usa `IConsultaVentas`) en `src/EventosCostaRica.Application/Eventos/ServicioAdministracionEventos.cs`
-- [ ] T031 [US2] Agregar las acciones POST `Publicar` y `Despublicar` (`{id:int}/publicar`, `{id:int}/despublicar`) en `src/EventosCostaRica.Web/Controllers/AdminEventosController.cs`
+- [ ] T030 [US2] Implementar `Resultado Publicar(ahora)`, `Resultado Despublicar(boletosVendidos)` y `string? AsignarBanner(ruta)` (devuelve la ruta anterior) en `src/EventosCostaRica.Domain/Eventos/Evento.cs`
+- [ ] T031 [US2] Implementar `PublicarAsync` (200 "Evento publicado") y `DespublicarAsync` (usa `IConsultaVentas`) en `src/EventosCostaRica.Application/Eventos/ServicioAdministracionEventos.cs`
+- [ ] T032 [US2] Agregar las acciones POST `Publicar` y `Despublicar` (`{id:int}/publicar`, `{id:int}/despublicar`) en `src/EventosCostaRica.Web/Controllers/AdminEventosController.cs`
 
 **Checkpoint**: los eventos publicados quedan disponibles para la cartelera (004).
 
@@ -148,14 +149,15 @@ Foundational; las reglas de negocio se agregan por historia.
 
 ### Tests for User Story 3
 
-- [ ] T032 [P] [US3] Prueba de integración `ListadoEventosAdminPruebas` (estado calculado en SQL según `ahora`, filtros por estado, categoría y texto sin tildes, "Eliminados" solo con ese filtro, orden por fecha descendente y 10 por página) en `tests/EventosCostaRica.IntegrationTests/Persistencia/ListadoEventosAdminPruebas.cs`
+- [ ] T033 [P] [US3] Prueba de integración `ListadoEventosAdminPruebas` (estado calculado en SQL según `ahora`, filtros por estado, categoría y texto sin tildes, "Eliminados" solo con ese filtro, orden por fecha descendente y 10 por página) en `tests/EventosCostaRica.IntegrationTests/Persistencia/ListadoEventosAdminPruebas.cs`
+- [ ] T034 [P] [US3] Prueba unitaria `ServicioAdministracionEventosConsultaPruebas`: `ListarAsync` → 400 con filtro inválido y 200 con lista vacía; `ObtenerDetalleAsync` → 404 "Evento no encontrado" y 200, en `tests/EventosCostaRica.UnitTests/Application/ServicioAdministracionEventosConsultaPruebas.cs`
 
 ### Implementation for User Story 3
 
-- [ ] T033 [US3] Implementar `ListarAdminAsync(filtro, ahora)` (proyección `AsNoTracking` con `Vendidos` vía `IConsultaVentas` o subconsulta, `Capacidad`, estado calculado con la misma precedencia que `ObtenerEstado`, filtro `Eliminados` con `IgnoreQueryFilters`, `LIKE` sobre `BusquedaNormalizada`) y `ObtenerDetalleAdminAsync(id, ahora)` (zonas con vendidos por zona) en `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/RepositorioEventos.cs`
-- [ ] T034 [US3] Implementar `ListarAsync` y `ObtenerDetalleAsync` (404 "Evento no encontrado") en `src/EventosCostaRica.Application/Eventos/ServicioAdministracionEventos.cs`
-- [ ] T035 [US3] Agregar las acciones `Index` GET (`?texto=&estado=&categoriaId=&pagina=`) y `Detalle` GET (`{id:int}`) en `src/EventosCostaRica.Web/Controllers/AdminEventosController.cs`
-- [ ] T036 [P] [US3] Crear `Views/AdminEventos/Index.cshtml` (tabla con miniatura con fallback, `badge` de estado, vendidos/capacidad y `_Paginacion`) y `Detalle.cshtml` (datos, zonas con precio en colones y vendidos por zona, botones Publicar, Editar y Eliminar según estado) en `src/EventosCostaRica.Web/Views/AdminEventos/`
+- [ ] T035 [US3] Implementar `ListarAdminAsync(filtro, ahora)` y `ObtenerDetalleAdminAsync(id, ahora)` según research R8 (filtros en LINQ con `IgnoreQueryFilters` para "Eliminados" y `LIKE` sobre `BusquedaNormalizada`; `ProjectTo` con `PerfilMapeoEventos`; vendidos con `IConsultaVentas.ContarPorEventosAsync`/`ContarPorZonaAsync`; estado con `CalculadoraEstadoEvento` en `src/EventosCostaRica.Domain/Eventos/CalculadoraEstadoEvento.cs`, que `Evento.ObtenerEstado` también usa) en `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/RepositorioEventos.cs`
+- [ ] T036 [US3] Implementar `ListarAsync` y `ObtenerDetalleAsync` (404 "Evento no encontrado") en `src/EventosCostaRica.Application/Eventos/ServicioAdministracionEventos.cs`
+- [ ] T037 [US3] Agregar las acciones `Index` GET (`?texto=&estado=&categoriaId=&pagina=`) y `Detalle` GET (`{id:int}`) en `src/EventosCostaRica.Web/Controllers/AdminEventosController.cs`
+- [ ] T038 [P] [US3] Crear `Views/AdminEventos/Index.cshtml` (tabla con miniatura con fallback, `badge` de estado, vendidos/capacidad y `_Paginacion`) y `Detalle.cshtml` (datos, zonas con precio en colones y vendidos por zona, botones Publicar, Editar y Eliminar según estado) en `src/EventosCostaRica.Web/Views/AdminEventos/`
 
 **Checkpoint**: "mostrar" del CRUD completo.
 
@@ -169,20 +171,20 @@ Foundational; las reglas de negocio se agregan por historia.
 
 ### Tests for User Story 4
 
-- [ ] T037 [P] [US4] Prueba unitaria `EventoEdicionPruebas` en `tests/EventosCostaRica.UnitTests/Domain/EventoEdicionPruebas.cs`:
+- [ ] T039 [P] [US4] Prueba unitaria `EventoEdicionPruebas` en `tests/EventosCostaRica.UnitTests/Domain/EventoEdicionPruebas.cs`:
   - Sin ventas, todo es editable.
   - Con ventas, cambiar filas, asientos, rangos o nombres de zona da error y el precio sí se puede cambiar.
   - Fecha o lugar con ventas → `Reprogramado` y originales guardados.
   - Segunda reprogramación → originales intactos.
   - Finalizado o cancelado → "Este evento ya no puede modificarse".
-- [ ] T038 [P] [US4] Prueba unitaria `ServicioAdministracionEventosEditarPruebas`: 404; 409 por nombre; banner reemplazado → se elimina el anterior solo tras confirmar; error → rollback y el banner nuevo se elimina, en `tests/EventosCostaRica.UnitTests/Application/ServicioAdministracionEventosEditarPruebas.cs`
+- [ ] T040 [P] [US4] Prueba unitaria `ServicioAdministracionEventosEditarPruebas`: 404; 409 por nombre; banner reemplazado → se elimina el anterior solo tras confirmar; error → rollback y el banner nuevo se elimina, en `tests/EventosCostaRica.UnitTests/Application/ServicioAdministracionEventosEditarPruebas.cs`
 
 ### Implementation for User Story 4
 
-- [ ] T039 [US4] Implementar `Resultado Editar(datos, boletosVendidos, ahora)` con las reglas de research R3 y `Zona.CambiarPrecio(nuevoPrecio)` en `src/EventosCostaRica.Domain/Eventos/`
-- [ ] T040 [US4] Implementar `ObtenerParaEdicionAsync` (marca `TieneVentas` y `SoloLectura` y agrega `CategoriasDisponibles`) y `EditarAsync` (transacción inmediata según el diagrama de plan.md; eliminar el banner anterior después del `ConfirmarAsync`) en `src/EventosCostaRica.Application/Eventos/ServicioAdministracionEventos.cs`
-- [ ] T041 [US4] Agregar las acciones `Editar` GET/POST (`{id:int}/editar`) en `src/EventosCostaRica.Web/Controllers/AdminEventosController.cs`
-- [ ] T042 [US4] Adaptar `Formulario.cshtml` y `_EditorZonas.cshtml`: con ventas, filas, asientos y rangos o nombres de zona en `disabled` con la nota "Bloqueado: hay boletos vendidos", y precio editable; en solo lectura, todo deshabilitado con el aviso "Este evento ya no puede modificarse", en `src/EventosCostaRica.Web/Views/AdminEventos/`
+- [ ] T041 [US4] Implementar `Resultado Editar(datos, categoria, boletosVendidos, ahora)` con las reglas de research R3 (la categoría debe estar activa salvo que sea la actual del evento) y `Zona.CambiarPrecio(nuevoPrecio)` en `src/EventosCostaRica.Domain/Eventos/`
+- [ ] T042 [US4] Implementar `ObtenerParaEdicionAsync` (marca `TieneVentas` y `SoloLectura` y agrega `CategoriasDisponibles`) y `EditarAsync` (transacción inmediata según el diagrama de plan.md; eliminar el banner anterior después del `ConfirmarAsync`) en `src/EventosCostaRica.Application/Eventos/ServicioAdministracionEventos.cs`
+- [ ] T043 [US4] Agregar las acciones `Editar` GET/POST (`{id:int}/editar`) en `src/EventosCostaRica.Web/Controllers/AdminEventosController.cs`
+- [ ] T044 [US4] Adaptar `Formulario.cshtml` y `_EditorZonas.cshtml`: con ventas, filas, asientos y rangos o nombres de zona en `disabled` con la nota "Bloqueado: hay boletos vendidos", y precio editable; en solo lectura, todo deshabilitado con el aviso "Este evento ya no puede modificarse", en `src/EventosCostaRica.Web/Views/AdminEventos/`
 
 **Checkpoint**: SC-002 verificable con 005.
 
@@ -196,19 +198,20 @@ Foundational; las reglas de negocio se agregan por historia.
 
 ### Tests for User Story 5
 
-- [ ] T043 [P] [US5] Prueba unitaria de `Eliminar` (borrador → `Eliminado` y `FechaEliminacion`; publicado o agotado → `Cancelado` y `FechaCancelacion`; finalizado → "Un evento finalizado no puede cancelarse") y `Restaurar` en `tests/EventosCostaRica.UnitTests/Domain/EventoEliminacionPruebas.cs`
-- [ ] T044 [P] [US5] Prueba de integración **obligatoria** `BorradoLogicoPruebas` en `tests/EventosCostaRica.IntegrationTests/Persistencia/BorradoLogicoPruebas.cs`:
+- [ ] T045 [P] [US5] Prueba unitaria de `Eliminar` (borrador → `Eliminado` y `FechaEliminacion`; publicado o agotado → `Cancelado` y `FechaCancelacion`; finalizado → "Un evento finalizado no puede cancelarse") y `Restaurar` en `tests/EventosCostaRica.UnitTests/Domain/EventoEliminacionPruebas.cs`
+- [ ] T046 [P] [US5] Prueba de integración **obligatoria** `BorradoLogicoPruebas` en `tests/EventosCostaRica.IntegrationTests/Persistencia/BorradoLogicoPruebas.cs`:
   - Un evento eliminado no aparece en consultas normales.
   - Sí aparece con `IgnoreQueryFilters` (filtro "Eliminados").
   - Al restaurarlo vuelve a Borrador.
   - Restaurar con un nombre que choca → 409 y sigue eliminado.
+- [ ] T047 [P] [US5] Prueba unitaria `ServicioAdministracionEventosEliminacionPruebas`: `ObtenerImpactoEliminacionAsync` (acción y boletos afectados según estado), `EliminarAsync` (404, 400 finalizado, 200 "Evento eliminado" / "Evento cancelado") y `RestaurarAsync` (404, 400 no eliminado, 409 nombre en la fecha, 200 "Evento restaurado"), en `tests/EventosCostaRica.UnitTests/Application/ServicioAdministracionEventosEliminacionPruebas.cs`
 
 ### Implementation for User Story 5
 
-- [ ] T045 [US5] Implementar `Resultado Eliminar(ahora, boletosVendidos)` y `Resultado Restaurar()` en `src/EventosCostaRica.Domain/Eventos/Evento.cs`
-- [ ] T046 [US5] Implementar `ObtenerImpactoEliminacionAsync` (acción `EliminarBorrador`, `Cancelar` o `Despublicar` + `BoletosAfectados`), `EliminarAsync` (200 "Evento eliminado" o "Evento cancelado") y `RestaurarAsync` (carga con `incluirEliminados`, valida nombre → 409, 200 "Evento restaurado") en `src/EventosCostaRica.Application/Eventos/ServicioAdministracionEventos.cs`
-- [ ] T047 [US5] Agregar las acciones `ConfirmarEliminacion` GET (`{id:int}/eliminar`), `Eliminar` POST y `Restaurar` POST (`{id:int}/restaurar`) en `src/EventosCostaRica.Web/Controllers/AdminEventosController.cs`
-- [ ] T048 [P] [US5] Crear `Views/AdminEventos/_ModalImpacto.cshtml` ("Se cancelarán N boletos" o "El borrador se eliminará") y `ConfirmarEliminacion.cshtml` (sin JavaScript); agregar el botón Restaurar en las filas eliminadas de `Index.cshtml`, en `src/EventosCostaRica.Web/Views/AdminEventos/`
+- [ ] T048 [US5] Implementar `Resultado Eliminar(ahora, boletosVendidos)` y `Resultado Restaurar()` en `src/EventosCostaRica.Domain/Eventos/Evento.cs`
+- [ ] T049 [US5] Implementar `ObtenerImpactoEliminacionAsync` (acción `EliminarBorrador`, `Cancelar` o `Despublicar` + `BoletosAfectados`), `EliminarAsync` (200 "Evento eliminado" o "Evento cancelado") y `RestaurarAsync` (carga con `incluirEliminados`, valida nombre → 409, 200 "Evento restaurado") en `src/EventosCostaRica.Application/Eventos/ServicioAdministracionEventos.cs`
+- [ ] T050 [US5] Agregar las acciones `ConfirmarEliminacion` GET (`{id:int}/eliminar`), `Eliminar` POST y `Restaurar` POST (`{id:int}/restaurar`) en `src/EventosCostaRica.Web/Controllers/AdminEventosController.cs`
+- [ ] T051 [P] [US5] Crear `Views/AdminEventos/_ModalImpacto.cshtml` ("Se cancelarán N boletos" o "El borrador se eliminará") y `ConfirmarEliminacion.cshtml` (sin JavaScript); agregar el botón Restaurar en las filas eliminadas de `Index.cshtml`, en `src/EventosCostaRica.Web/Views/AdminEventos/`
 
 **Checkpoint**: "borrar" del CRUD con historial conservado (FR-014, FR-019).
 
@@ -222,16 +225,16 @@ Foundational; las reglas de negocio se agregan por historia.
 
 ### Tests for User Story 6
 
-- [ ] T049 [P] [US6] Prueba unitaria de `Categoria` (`Renombrar`, `Desactivar`, `Reactivar`, `ValidarEliminacion(cantidadEventos)` → "La categoría tiene eventos; solo puede desactivarse") en `tests/EventosCostaRica.UnitTests/Domain/CategoriaPruebas.cs`
-- [ ] T050 [P] [US6] Prueba unitaria `ServicioCategoriasPruebas`: 409 "Ya existe una categoría con ese nombre" (sin distinguir mayúsculas ni tildes), 404, eliminar con eventos (incluidos eliminados) → 400, y `ListarParaEventoAsync` incluye la inactiva actual, en `tests/EventosCostaRica.UnitTests/Application/ServicioCategoriasPruebas.cs`
+- [ ] T052 [P] [US6] Prueba unitaria de `Categoria` (`Renombrar`, `Desactivar`, `Reactivar`, `ValidarEliminacion(cantidadEventos)` → "La categoría tiene eventos; solo puede desactivarse") en `tests/EventosCostaRica.UnitTests/Domain/CategoriaPruebas.cs`
+- [ ] T053 [P] [US6] Prueba unitaria `ServicioCategoriasPruebas`: 409 "Ya existe una categoría con ese nombre" (sin distinguir mayúsculas ni tildes), 404, eliminar con eventos (incluidos eliminados) → 400, y `ListarParaEventoAsync` incluye la inactiva actual, en `tests/EventosCostaRica.UnitTests/Application/ServicioCategoriasPruebas.cs`
 
 ### Implementation for User Story 6
 
-- [ ] T051 [US6] Implementar `Renombrar`, `Desactivar`, `Reactivar` y `ValidarEliminacion` en `src/EventosCostaRica.Domain/Eventos/Categoria.cs`
-- [ ] T052 [US6] Implementar `ExisteNombreAsync` y `ContarEventosAsync` (con `IgnoreQueryFilters`) en `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/RepositorioCategorias.cs`
-- [ ] T053 [US6] Implementar `ListarAsync`, `CrearAsync`, `RenombrarAsync`, `DesactivarAsync`, `ReactivarAsync` y `EliminarAsync` en `src/EventosCostaRica.Application/Eventos/ServicioCategorias.cs`
-- [ ] T054 [US6] Agregar las acciones de contracts/rutas.md (Index, Crear, Renombrar, Desactivar, Reactivar y Eliminar) en `src/EventosCostaRica.Web/Controllers/AdminCategoriasController.cs`
-- [ ] T055 [P] [US6] Crear `Views/AdminCategorias/Index.cshtml` (tabla con estado y cantidad de eventos, formulario de alta en línea, renombrar en `modal` y, al fallar la eliminación, botón "Desactivar") en `src/EventosCostaRica.Web/Views/AdminCategorias/Index.cshtml`
+- [ ] T054 [US6] Implementar `Renombrar`, `Desactivar`, `Reactivar` y `ValidarEliminacion` en `src/EventosCostaRica.Domain/Eventos/Categoria.cs`
+- [ ] T055 [US6] Implementar `ExisteNombreAsync` y `ContarEventosAsync` (con `IgnoreQueryFilters`) en `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/RepositorioCategorias.cs`
+- [ ] T056 [US6] Implementar `ListarAsync`, `CrearAsync`, `RenombrarAsync`, `DesactivarAsync`, `ReactivarAsync` y `EliminarAsync` en `src/EventosCostaRica.Application/Eventos/ServicioCategorias.cs`
+- [ ] T057 [US6] Agregar las acciones de contracts/rutas.md (Index, Crear, Renombrar, Desactivar, Reactivar y Eliminar) en `src/EventosCostaRica.Web/Controllers/AdminCategoriasController.cs`
+- [ ] T058 [P] [US6] Crear `Views/AdminCategorias/Index.cshtml` (tabla con estado y cantidad de eventos, formulario de alta en línea, renombrar en `modal` y, al fallar la eliminación, botón "Desactivar") en `src/EventosCostaRica.Web/Views/AdminCategorias/Index.cshtml`
 
 **Checkpoint**: las 6 historias de 003 funcionan.
 
@@ -239,13 +242,13 @@ Foundational; las reglas de negocio se agregan por historia.
 
 ## Phase 9: Polish & Cross-Cutting Concerns
 
-- [ ] T056 Crear `SemillaEventos` (research R11), invocada desde `InicializadorBaseDatos` si `DatosDemo.Habilitado`, de forma idempotente por nombre, en `src/EventosCostaRica.Infrastructure/Semilla/SemillaEventos.cs`:
+- [ ] T059 Crear `SemillaEventos` (research R11), invocada desde `InicializadorBaseDatos` si `DatosDemo.Habilitado`, de forma idempotente por nombre, en `src/EventosCostaRica.Infrastructure/Semilla/SemillaEventos.cs`:
   - 4 categorías: Concierto, Deportes, Teatro y Familiar (inactiva).
   - 8 eventos: 2 borradores (uno con fecha pasada), 3 publicados futuros (uno reprogramado), 1 para agotar en 005, 1 finalizado y 1 cancelado.
   - Fechas relativas a `RelojCostaRica`; se pasa un `ahora` anterior a los métodos de Domain para los eventos pasados.
-- [ ] T057 [P] Agregar las imágenes demo optimizadas `wwwroot/img/demo/*.webp` (≤300 KB, sin derechos de terceros: generadas o de dominio público) y `wwwroot/img/banner-generico.webp`; `SemillaEventos` las copia a `uploads/eventos` con nombre GUID, en `src/EventosCostaRica.Web/wwwroot/img/`
-- [ ] T058 [P] Actualizar `docs/diagramas/er.md`, `clases-dominio.md` y `estados.md` (Evento y Categoría) según la migración y el código; actualizar `README.md` (patrones: Global Query Filter, Strategy de validación de archivos)
-- [ ] T059 Ejecutar `dotnet build` sin warnings y `dotnet test`; validar los 13 escenarios de `quickstart.md`
+- [ ] T060 [P] Agregar las imágenes demo optimizadas `wwwroot/img/demo/*.webp` (≤300 KB, sin derechos de terceros: generadas o de dominio público) y `wwwroot/img/banner-generico.webp`; `SemillaEventos` las copia a `uploads/eventos` con nombre GUID, en `src/EventosCostaRica.Web/wwwroot/img/`
+- [ ] T061 [P] Actualizar `docs/diagramas/er.md`, `clases-dominio.md` y `estados.md` (Evento y Categoría) según la migración y el código; actualizar `README.md` (patrones: Global Query Filter, Strategy de validación de archivos)
+- [ ] T062 Ejecutar `dotnet build` sin warnings y `dotnet test`; validar los 13 escenarios de `quickstart.md`
 
 ---
 
@@ -255,7 +258,7 @@ Foundational; las reglas de negocio se agregan por historia.
 - **US1** va primero (crea eventos). **US2 y US3** dependen de US1. **US4 y US5** dependen de US1 y conviene hacerlas después de US3 (vistas de detalle y lista).
 - **US6** es independiente tras la Phase 2 (puede ir en paralelo con US1).
 - Las reglas con ventas (US4, US5 y `Despublicar`) solo se prueban de punta a punta tras 005 T008 (implementación real de `ConsultaVentas`); las unitarias usan dobles de prueba.
-- `Evento.cs` lo tocan T022, T029, T039 y T045: hacerlas en secuencia.
+- `Evento.cs` lo tocan T022, T030, T041 y T048: hacerlas en secuencia.
 
 ### Parallel Opportunities
 

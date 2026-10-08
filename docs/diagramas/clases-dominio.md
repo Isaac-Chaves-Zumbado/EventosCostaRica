@@ -83,9 +83,9 @@ classDiagram
         +string LugarOriginal
         +bool Eliminado
         +int Capacidad
-        +Crear(datos, distribucion, ahora)$ Resultado~Evento~
+        +Crear(datos, categoria, distribucion, ahora)$ Resultado~Evento~
         +DefinirDistribucion(filas, asientosPorFila, zonas) Resultado
-        +Editar(datos, boletosVendidos, ahora) Resultado
+        +Editar(datos, categoria, boletosVendidos, ahora) Resultado
         +AsignarBanner(ruta) string
         +Publicar(ahora) Resultado
         +Despublicar(boletosVendidos) Resultado
@@ -109,6 +109,11 @@ classDiagram
     Evento --> Categoria
     Evento --> EstadoAdministradoEvento
     Evento ..> EstadoEvento
+    class CalculadoraEstadoEvento {
+        <<static>>
+        +Calcular(estadoAdministrado, eliminado, fechaInicio, capacidad, vendidos, ahora)$ EstadoEvento
+    }
+    Evento ..> CalculadoraEstadoEvento
     class PosicionAsiento {
         <<record struct>>
         +int Fila
@@ -239,6 +244,8 @@ classDiagram
     class IConsultaVentas {
         <<interface>>
         +ContarBoletosAsync(eventoId, ct) int
+        +ContarPorEventosAsync(eventoIds, ct) IReadOnlyDictionary
+        +ContarPorZonaAsync(eventoId, ct) IReadOnlyDictionary
     }
     class IAlmacenamientoArchivos {
         <<interface>>

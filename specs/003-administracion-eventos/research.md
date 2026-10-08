@@ -89,12 +89,20 @@ decisiones de esta feature.
 
 ## R8. Listado administrativo (FR-016, US3)
 
-- **Decisión**: proyección `AsNoTracking` a `EventoAdminListadoDto` con
-  `Vendidos = COUNT(boletos)` mediante subconsulta, `Capacidad = Filas * AsientosPorFila` y el
-  estado calculado. Filtros por estado (Borrador, Publicado, Agotado, Finalizado, Cancelado,
-  Eliminados), categoría y texto sobre `BusquedaNormalizada` (nombre + lugar). Orden por
-  `FechaInicio` descendente; 10 por página; la página fuera de rango se ajusta (002 R2).
-- **Razón**: una sola consulta SQL por página.
+- **Decisión** (001 R19):
+  1. Los filtros se aplican en LINQ: por estado (Borrador, Publicado, Agotado, Finalizado,
+     Cancelado o Eliminados), con subconsulta de boletos para Agotado y `ahora` para Finalizado;
+     por categoría; y por texto sobre `BusquedaNormalizada`. Orden por `FechaInicio`
+     descendente, 10 por página y página fuera de rango ajustada (002 R2).
+  2. La página se proyecta con `ProjectTo<EventoAdminListadoDto>` (perfil `PerfilMapeoEventos`;
+     `Capacidad` y `Categoria` se mapean en el perfil).
+  3. `IConsultaVentas.ContarPorEventosAsync(ids)` trae los vendidos de esos ≤ 10 eventos en una
+     consulta `GROUP BY`. El estado se completa con `CalculadoraEstadoEvento` (misma
+     precedencia que `Evento.ObtenerEstado`, función pura en Domain).
+
+  El detalle usa `ProjectTo<EventoAdminDetalleDto>` más `ContarPorZonaAsync(eventoId)`.
+- **Razón**: el mapeo entidad → DTO queda en perfiles de AutoMapper (constitución I); son dos
+  consultas acotadas por página.
 
 ## R9. Categorías (FR-017, FR-018)
 

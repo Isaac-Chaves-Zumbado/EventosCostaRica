@@ -50,9 +50,9 @@ solo puede desactivarse").
 
 | Método | Reglas principales |
 |---|---|
-| `static Crear(datos, distribucion, ahora)` | Validaciones de campos; fecha futura; `DefinirDistribucion`; estado Borrador |
+| `static Crear(datos, categoria, distribucion, ahora)` | Validaciones de campos; categoría activa ("La categoría seleccionada no está activa"); fecha futura; `DefinirDistribucion`; estado Borrador |
 | `DefinirDistribucion(filas, asientosPorFila, zonas)` | research R2 |
-| `Editar(datos, boletosVendidos, ahora)` | research R3 (bloqueos con ventas; reprogramación) |
+| `Editar(datos, categoria, boletosVendidos, ahora)` | research R3 (bloqueos con ventas; reprogramación); la categoría debe estar activa salvo que sea la que el evento ya tiene |
 | `AsignarBanner(ruta)` | Devuelve la ruta anterior para eliminarla |
 | `Publicar(ahora)` | Solo desde Borrador; requiere banner ("Agrega un banner antes de publicar") y fecha futura |
 | `Despublicar(boletosVendidos)` | Solo Publicado sin ventas ("No se puede despublicar un evento con boletos vendidos") |

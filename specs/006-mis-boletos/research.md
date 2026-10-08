@@ -11,8 +11,9 @@ en [005/data-model.md](../005-compra-asientos/data-model.md).
   1. Página de eventos: `Compras WHERE CompradorId = @usuario` agrupadas por `EventoId`, con la
      condición de la pestaña (R2), ordenadas y paginadas de 10 en 10. Devuelve solo los ids y
      el total para la paginación.
-  2. Detalle: para esos ≤ 10 eventos, proyección de los datos del evento, sus compras del
-     usuario y sus boletos (asiento, zona y precio pagado).
+  2. Detalle: para esos ≤ 10 eventos, `ProjectTo` (perfil `PerfilMapeoMisBoletos`) de los
+     datos del evento y de las compras del usuario con sus boletos (asiento, zona vía
+     `Boleto.Zona` y precio pagado).
 
   Se arma `EventoConBoletosDto` en memoria con a lo sumo 10 eventos.
 - **Razón**: paginar sobre eventos (no sobre boletos) evita partir un evento entre páginas;

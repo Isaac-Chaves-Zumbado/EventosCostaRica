@@ -43,9 +43,9 @@ se completan en integración al llegar 005.
 | Principio / sección | Cumplimiento | Estado |
 |---|---|---|
 | I. Clean Architecture | Controladores delgados; `IRepositorioEventos`/`IRepositorioCategorias` específicos sobre `IRepositorio<T>`; archivos detrás de `IAlmacenamientoArchivos`; `IFormFile` se convierte en `ArchivoDto` en Web | ✅ |
-| I. AutoMapper | `PerfilMapeoEventos` (entidad ↔ DTO de formulario y detalle) | ✅ |
+| I. AutoMapper y DTOs | `PerfilMapeoEventos` (entidad ↔ DTO de formulario y detalle; `ProjectTo` en listado y detalle, research R8); ViewModels solo en el formulario y el listado (pantallas compuestas con categorías y filtros) | ✅ |
 | II. `Respuesta<T>` | Todos los métodos; evento o categoría inexistente → 404 | ✅ |
-| II. Reglas en Domain | Distribución, edición con ventas, reprogramación, publicar, despublicar, eliminar y restaurar en `Evento`; eliminación de categoría en `Categoria` | ✅ |
+| II. Reglas en Domain | Distribución, categoría activa, edición con ventas, reprogramación, publicar, despublicar, eliminar y restaurar en `Evento`; eliminación de categoría en `Categoria` | ✅ |
 | III. Integridad | Borrado lógico (`Eliminado`, `FechaEliminacion`) con Global Query Filter; nombre único por fecha con índice filtrado más verificación previa; edición serializada con compras; hora desde `RelojCostaRica` | ✅ |
 | IV. Calidad | Proyecciones `AsNoTracking`; async; `CancellationToken` en el almacenamiento de archivos | ✅ |
 | IV. Pruebas | Unitarias de reglas; integración del filtro de borrado lógico (exigida por la constitución) e índices | ✅ |

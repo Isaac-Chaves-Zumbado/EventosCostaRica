@@ -23,7 +23,7 @@ Requiere 001 (Foundational, US1) y 003 (Phase 2 y US2 para tener eventos publica
 
 ## Phase 1: Setup
 
-- [ ] T001 Crear la rama `feature/004-cartelera-detalle` desde `dev`; verificar que existen eventos publicados (datos demo de 003 T056 o creados a mano)
+- [ ] T001 Crear la rama `feature/004-cartelera-detalle` desde `dev`; verificar que existen eventos publicados (datos demo de 003 T059 o creados a mano)
 
 ---
 
@@ -63,11 +63,9 @@ Requiere 001 (Foundational, US1) y 003 (Phase 2 y US2 para tener eventos publica
 ### Implementation for User Story 1
 
 - [ ] T010 [US1] Implementar `RepositorioCartelera.ListarProximosAsync(filtro, ahora)` en `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/RepositorioCartelera.cs`:
-  - Proyección `AsNoTracking` a `EventoTarjetaDto`.
-  - Condiciones: `Publicado`, `FechaInicio > ahora`.
-  - `MIN(Zonas.Precio)`; vendidos por subconsulta a boletos, con 0 hasta que exista 005.
-  - `Agotado` = vendidos ≥ `Filas*AsientosPorFila`.
-  - Orden ascendente, 12 por página.
+  - Condiciones: `Publicado`, `FechaInicio > ahora`; orden ascendente; 12 por página.
+  - `ProjectTo<EventoTarjetaDto>` con el perfil `PerfilMapeoCartelera` en `src/EventosCostaRica.Application/Cartelera/PerfilMapeoCartelera.cs` (`PrecioDesde` = `Zonas.Min(Precio)`).
+  - Vendidos con `IConsultaVentas.ContarPorEventosAsync(ids)` (0 hasta que exista 005); `Agotado` = vendidos ≥ `Filas*AsientosPorFila`.
 - [ ] T011 [US1] Implementar `ServicioCartelera.ObtenerCarteleraAsync` (`Pagina` ≥1, consulta y arma `CarteleraDto`; US2 agrega el validador completo y la normalización del texto) y registrarlo en DI, en `src/EventosCostaRica.Application/Cartelera/ServicioCartelera.cs`
 - [ ] T012 [US1] Implementar la acción `Index` GET `/` (`?texto=&categoriaId=&pagina=`) en `src/EventosCostaRica.Web/Controllers/CarteleraController.cs`
 - [ ] T013 [P] [US1] Crear `Views/Cartelera/_TarjetaEvento.cshtml` (`card` de daisyUI: banner, nombre, "sáb 14/11/2026, 8:00 p. m.", lugar, categoría, "Desde ₡X", `badge` "Agotado" o "Reprogramado") e `Index.cshtml` (rejilla de 1 a 4 columnas responsiva, `_Paginacion`, vacío → "No hay eventos próximos por ahora") en `src/EventosCostaRica.Web/Views/Cartelera/`
@@ -109,7 +107,7 @@ Requiere 001 (Foundational, US1) y 003 (Phase 2 y US2 para tener eventos publica
 
 ### Implementation for User Story 3
 
-- [ ] T020 [US3] Implementar `RepositorioCartelera.ObtenerDetalleAsync(id, ahora)` (proyección con zonas, disponibles por zona y total, estado calculado y datos de reprogramación) en `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/RepositorioCartelera.cs`
+- [ ] T020 [US3] Implementar `RepositorioCartelera.ObtenerDetalleAsync(id, ahora)` (`ProjectTo<EventoDetallePublicoDto>` con zonas y datos de reprogramación; vendidos por zona con `IConsultaVentas.ContarPorZonaAsync`; disponibles por zona y total; estado con `CalculadoraEstadoEvento`) en `src/EventosCostaRica.Infrastructure/Persistencia/Repositorios/RepositorioCartelera.cs`
 - [ ] T021 [US3] Implementar `ServicioCartelera.ObtenerDetalleAsync(id, esAdministrador)` con las reglas de visibilidad de research R4 en `src/EventosCostaRica.Application/Cartelera/ServicioCartelera.cs`
 - [ ] T022 [US3] Implementar la acción `Detalle` GET `/eventos/{id:int}` (`esAdministrador = User.IsInRole(Roles.Administrador)`; 404 → vista "Evento no disponible") en `src/EventosCostaRica.Web/Controllers/CarteleraController.cs`
 - [ ] T023 [P] [US3] Crear `Views/Cartelera/Detalle.cshtml` en `src/EventosCostaRica.Web/Views/Cartelera/`:
