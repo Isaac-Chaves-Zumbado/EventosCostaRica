@@ -1,0 +1,71 @@
+@using System.Text.Json
+@model EventoFormularioDto
+@{
+    var inicial = JsonSerializer.Serialize(new
+    {
+        filas = Model.Filas,
+        asientos = Model.AsientosPorFila,
+        zonas = Model.Zonas.Select(z => new { id = z.Id, nombre = z.Nombre, filaInicial = z.FilaInicial, filaFinal = z.FilaFinal, precio = z.Precio }),
+    });
+}
+<div x-data="editorZonas(@inicial)" class="flex flex-col gap-4">
+    <div class="grid gap-3 sm:grid-cols-2">
+        <fieldset class="fieldset">
+            <label class="label" for="filas">Filas (1–10)</label>
+            <input id="filas" class="input w-full" type="number" min="1" max="10" name="Formulario.Filas" x-model.number="filas" />
+        </fieldset>
+        <fieldset class="fieldset">
+            <label class="label" for="asientos">Asientos por fila (1–10)</label>
+            <input id="asientos" class="input w-full" type="number" min="1" max="10" name="Formulario.AsientosPorFila" x-model.number="asientos" />
+        </fieldset>
+    </div>
+
+    <template x-for="(zona, i) in zonas" :key="i">
+        <div class="grid gap-2 sm:grid-cols-12 items-end border border-base-300 rounded-box p-3">
+            <input type="hidden" x-bind:name="`Formulario.Zonas[${i}].Id`" x-bind:value="zona.id ?? ''" />
+            <fieldset class="fieldset sm:col-span-4">
+                <label class="label">Nombre de la zona</label>
+                <input class="input w-full" maxlength="50" x-bind:name="`Formulario.Zonas[${i}].Nombre`" x-model="zona.nombre" x-bind:aria-label="`Nombre de la zona ${i + 1}`" />
+            </fieldset>
+            <fieldset class="fieldset sm:col-span-2">
+                <label class="label">Desde</label>
+                <select class="select w-full" x-bind:name="`Formulario.Zonas[${i}].FilaInicial`" x-model.number="zona.filaInicial">
+                    <template x-for="f in listaFilas()" :key="f"><option x-bind:value="f" x-text="letra(f)" x-bind:selected="f === zona.filaInicial"></option></template>
+                </select>
+            </fieldset>
+            <fieldset class="fieldset sm:col-span-2">
+                <label class="label">Hasta</label>
+                <select class="select w-full" x-bind:name="`Formulario.Zonas[${i}].FilaFinal`" x-model.number="zona.filaFinal">
+                    <template x-for="f in listaFilas()" :key="f"><option x-bind:value="f" x-text="letra(f)" x-bind:selected="f === zona.filaFinal"></option></template>
+                </select>
+            </fieldset>
+            <fieldset class="fieldset sm:col-span-3">
+                <label class="label">Precio (₡)</label>
+                <input class="input w-full" type="number" min="1" max="5000000" x-bind:name="`Formulario.Zonas[${i}].Precio`" x-model.number="zona.precio" />
+            </fieldset>
+            <div class="sm:col-span-1">
+                <button type="button" class="btn btn-ghost btn-sm" x-on:click="quitar(i)" x-bind:disabled="zonas.length === 1" aria-label="Quitar zona">✕</button>
+            </div>
+        </div>
+    </template>
+    <div>
+        <button type="button" class="btn btn-sm" x-on:click="agregar()" x-bind:disabled="zonas.length >= 4">+ Agregar zona</button>
+        <span class="text-xs opacity-70 ml-2">Máximo 4 zonas; cada fila debe pertenecer a una sola zona.</span>
+    </div>
+    <p class="text-warning text-sm" x-show="problema()" x-text="problema()"></p>
+
+    <div>
+        <p class="text-sm font-semibold mb-1">Vista previa</p>
+        <div class="text-center text-xs bg-base-300 rounded mb-2 py-1 max-w-xs">ESCENARIO</div>
+        <div class="inline-grid gap-1" x-bind:style="`grid-template-columns: auto repeat(${asientos}, 1.25rem)`">
+            <template x-for="f in listaFilas()" :key="'f' + f">
+                <div class="contents">
+                    <span class="text-xs w-4" x-text="letra(f)"></span>
+                    <template x-for="n in asientos" :key="f + '-' + n">
+                        <span class="w-5 h-5 rounded" x-bind:class="colorFila(f)"></span>
+                    </template>
+                </div>
+            </template>
+        </div>
+    </div>
+</div>

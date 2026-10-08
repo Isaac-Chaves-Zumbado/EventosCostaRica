@@ -1,0 +1,59 @@
+@model EventoAdminDetalleDto
+@{
+    ViewData["Title"] = Model.Nombre;
+    var editable = Model.Estado is not (EstadoEvento.Finalizado or EstadoEvento.Cancelado);
+}
+<div class="mb-4"><a class="link" asp-action="Index">← Eventos</a></div>
+<div class="card bg-base-100 shadow overflow-hidden">
+    <figure><partial name="_ImagenBanner" model='new Banner(Model.RutaBanner, Model.Nombre, "w-full h-56 object-cover", false)' /></figure>
+    <div class="card-body">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+                <h1 class="card-title text-2xl">@Model.Nombre</h1>
+                <p class="opacity-80">@FormatoCostaRica.Fecha(Model.FechaInicio) · @Model.Lugar · @Model.Categoria</p>
+                @if (Model.Reprogramado)
+                {
+                    <p class="text-sm mt-1"><span class="badge badge-info">Reprogramado</span> Original: @(Model.FechaOriginal is { } f ? FormatoCostaRica.Fecha(f) : "") · @Model.LugarOriginal</p>
+                }
+            </div>
+            <span class="badge badge-lg @PresentacionEstado.Clase(Model.Estado)">@PresentacionEstado.Texto(Model.Estado)</span>
+        </div>
+        <p class="whitespace-pre-line">@Model.Descripcion</p>
+
+        <div class="stats stats-vertical sm:stats-horizontal bg-base-200 my-2">
+            <div class="stat"><div class="stat-title">Distribución</div><div class="stat-value text-2xl">@Model.Filas × @Model.AsientosPorFila</div></div>
+            <div class="stat"><div class="stat-title">Vendidos</div><div class="stat-value text-2xl">@Model.Vendidos / @Model.Capacidad</div></div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="table">
+                <thead><tr><th>Zona</th><th>Filas</th><th>Precio</th><th>Vendidos</th></tr></thead>
+                <tbody>
+                    @foreach (var zona in Model.Zonas)
+                    {
+                        <tr><td>@zona.Nombre</td><td>@zona.FilasTexto</td><td>@FormatoCostaRica.Colones(zona.Precio)</td><td>@zona.Vendidos / @zona.Capacidad</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="card-actions justify-end mt-4">
+            @if (editable)
+            {
+                <a class="btn" asp-action="Editar" asp-route-id="@Model.Id">Editar</a>
+            }
+            @if (Model.Estado == EstadoEvento.Borrador)
+            {
+                <form method="post" asp-action="Publicar" asp-route-id="@Model.Id"><button type="submit" class="btn btn-success">Publicar</button></form>
+            }
+            @if (Model.Estado == EstadoEvento.Publicado && Model.Vendidos == 0)
+            {
+                <form method="post" asp-action="Despublicar" asp-route-id="@Model.Id"><button type="submit" class="btn">Regresar a borrador</button></form>
+            }
+            @if (Model.Estado is EstadoEvento.Borrador or EstadoEvento.Publicado or EstadoEvento.Agotado)
+            {
+                <partial name="_ModalImpacto" model="Model" />
+            }
+        </div>
+    </div>
+</div>

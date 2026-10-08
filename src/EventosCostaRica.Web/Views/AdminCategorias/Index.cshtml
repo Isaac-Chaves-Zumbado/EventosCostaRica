@@ -1,0 +1,61 @@
+@model IReadOnlyList<CategoriaDto>
+@{
+    ViewData["Title"] = "Categorías";
+    var ofrecerDesactivar = TempData["OfrecerDesactivar"] as int?;
+}
+<div class="mb-4"><a class="link" href="/admin/eventos">← Eventos</a></div>
+<h1 class="text-2xl font-bold mb-4">Categorías</h1>
+
+<form method="post" asp-action="Crear" class="card bg-base-100 shadow mb-4">
+    <div class="card-body flex flex-row flex-wrap items-end gap-3">
+        <fieldset class="fieldset grow">
+            <label class="label" for="nombre">Nueva categoría</label>
+            <input id="nombre" name="Nombre" class="input w-full" required minlength="2" maxlength="50" />
+        </fieldset>
+        <button type="submit" class="btn btn-primary">Crear</button>
+    </div>
+</form>
+
+@if (ofrecerDesactivar is { } idDesactivar)
+{
+    <div role="alert" class="alert alert-warning mb-4">
+        <span>La categoría tiene eventos; solo puede desactivarse.</span>
+        <form method="post" asp-action="Desactivar" asp-route-id="@idDesactivar"><button type="submit" class="btn btn-sm">Desactivar</button></form>
+    </div>
+}
+
+<div class="overflow-x-auto bg-base-100 rounded-box shadow">
+    <table class="table">
+        <thead><tr><th>Nombre</th><th>Estado</th><th>Eventos</th><th class="text-right">Acciones</th></tr></thead>
+        <tbody>
+            @foreach (var c in Model)
+            {
+                <tr x-data="{ editando: false }">
+                    <td>
+                        <span x-show="!editando">@c.Nombre</span>
+                        <form method="post" asp-action="Renombrar" asp-route-id="@c.Id" class="flex gap-2" x-show="editando" x-cloak>
+                            <input name="Nombre" class="input input-sm" value="@c.Nombre" minlength="2" maxlength="50" aria-label="Nuevo nombre" />
+                            <button type="submit" class="btn btn-sm btn-primary">Guardar</button>
+                        </form>
+                    </td>
+                    <td>@if (c.Activa) { <span class="badge badge-success">Activa</span> } else { <span class="badge badge-ghost">Inactiva</span> }</td>
+                    <td>@c.CantidadEventos</td>
+                    <td>
+                        <div class="flex flex-wrap justify-end gap-1">
+                            <button type="button" class="btn btn-xs" x-on:click="editando = !editando">Renombrar</button>
+                            @if (c.Activa)
+                            {
+                                <form method="post" asp-action="Desactivar" asp-route-id="@c.Id"><button type="submit" class="btn btn-xs btn-warning">Desactivar</button></form>
+                            }
+                            else
+                            {
+                                <form method="post" asp-action="Reactivar" asp-route-id="@c.Id"><button type="submit" class="btn btn-xs btn-success">Reactivar</button></form>
+                            }
+                            <form method="post" asp-action="Eliminar" asp-route-id="@c.Id"><button type="submit" class="btn btn-xs btn-error">Eliminar</button></form>
+                        </div>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -72,6 +72,9 @@ y Alpine.js 3.17.4 (archivo local en `wwwroot/lib`).
 | Transacción inmediata para invariantes | Último administrador activo protegido con `BEGIN IMMEDIATE` en SQLite (spec 002) |
 | Normalización para búsqueda | `NormalizadorTexto` + columnas `BusquedaNormalizada` (búsqueda sin tildes traducida a SQL) |
 | Projection (AutoMapper `ProjectTo`) | Listados mapeados entidad → DTO en la consulta SQL (`PerfilMapeoIdentidad`) |
+| Global Query Filter (borrado lógico) | `Evento` eliminado oculto por defecto; filtro "Eliminados" con `IgnoreQueryFilters` (spec 003) |
+| Strategy / validación de archivos | `AlmacenamientoArchivosLocal` + `FirmasArchivo` (extensión, MIME y firma de bytes) detrás de `IAlmacenamientoArchivos` |
+| Aggregate (DDD) | `Evento` con sus `Zona`: reglas de distribución, edición con ventas y reprogramación en la raíz |
 
 ## 4. Cómo ejecutar
 

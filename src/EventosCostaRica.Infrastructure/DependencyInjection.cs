@@ -52,6 +52,8 @@ public static class DependencyInjection
         services.AddOptions<OpcionesDatosDemo>().Bind(configuration.GetSection(OpcionesDatosDemo.Seccion)).ValidateOnStart();
         services.AddSingleton<IValidateOptions<OpcionesDatosDemo>, ValidadorOpcionesDatosDemo>();
         services.AddScoped<InicializadorBaseDatos>();
+        services.AddScoped<ISemillaDemo, SemillaEventos>();
+        services.AddScoped<ISemillaDemo, SemillaEstadosEventos>();
         return services;
     }
 

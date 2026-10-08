@@ -1,0 +1,28 @@
+@model ImpactoAccionDto
+@{
+    ViewData["Title"] = "Eliminar evento";
+}
+<div class="max-w-lg mx-auto card bg-base-100 shadow">
+    <div class="card-body">
+        <h1 class="card-title">@Model.Nombre</h1>
+        @switch (Model.Accion)
+        {
+            case AccionEliminacion.EliminarBorrador:
+                <p>El borrador se eliminará. Podrás restaurarlo desde el filtro "Eliminados".</p>
+                break;
+            case AccionEliminacion.Cancelar:
+                <p>El evento se cancelará: saldrá de la cartelera y se cancelarán <strong>@Model.BoletosAfectados</strong> boletos.</p>
+                break;
+            default:
+                <p>Este evento ya no puede eliminarse ni cancelarse.</p>
+                break;
+        }
+        <div class="card-actions justify-end">
+            <a class="btn" asp-action="Detalle" asp-route-id="@Model.EventoId">Volver</a>
+            @if (Model.Accion != AccionEliminacion.NoPermitida)
+            {
+                <form method="post" asp-action="Eliminar" asp-route-id="@Model.EventoId"><button type="submit" class="btn btn-error">Confirmar</button></form>
+            }
+        </div>
+    </div>
+</div>
