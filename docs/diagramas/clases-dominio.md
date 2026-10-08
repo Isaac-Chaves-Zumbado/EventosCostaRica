@@ -39,6 +39,76 @@ classDiagram
         +ValidarRestablecimiento(actorId) Resultado
         +MarcarCambioObligatorio() void
     }
+    class ResultadoT["Resultado~T~"] {
+        +T Valor
+    }
+    Resultado <|-- ResultadoT
+    class EstadoAdministradoEvento {
+        <<enumeration>>
+        Borrador
+        Publicado
+        Cancelado
+    }
+    class EstadoEvento {
+        <<enumeration>>
+        Borrador
+        Publicado
+        Agotado
+        Finalizado
+        Cancelado
+        Eliminado
+    }
+    class Categoria {
+        +string Nombre
+        +string NombreNormalizado
+        +bool Activa
+        +Crear(nombre)$ Categoria
+        +Renombrar(nombre) Resultado
+        +Desactivar() void
+        +Reactivar() void
+        +ValidarEliminacion(cantidadEventos) Resultado
+    }
+    class Evento {
+        +string Nombre
+        +string Descripcion
+        +DateTime FechaInicio
+        +string Lugar
+        +int CategoriaId
+        +string RutaBanner
+        +int Filas
+        +int AsientosPorFila
+        +EstadoAdministradoEvento EstadoAdministrado
+        +bool Reprogramado
+        +DateTime FechaOriginal
+        +string LugarOriginal
+        +bool Eliminado
+        +int Capacidad
+        +Crear(datos, distribucion, ahora)$ Resultado~Evento~
+        +DefinirDistribucion(filas, asientosPorFila, zonas) Resultado
+        +Editar(datos, boletosVendidos, ahora) Resultado
+        +AsignarBanner(ruta) string
+        +Publicar(ahora) Resultado
+        +Despublicar(boletosVendidos) Resultado
+        +Eliminar(ahora, boletosVendidos) Resultado
+        +Restaurar() Resultado
+        +ObtenerEstado(ahora, vendidos) EstadoEvento
+        +AdmiteVentas(ahora, vendidos) bool
+    }
+    class Zona {
+        +string Nombre
+        +int FilaInicial
+        +int FilaFinal
+        +int Precio
+        +CambiarPrecio(precio) Resultado
+        +ContieneFila(fila) bool
+    }
+    Entidad~TId~ <|-- Categoria
+    Entidad~TId~ <|-- Evento
+    Entidad~TId~ <|-- Zona
+    Evento "1" *-- "1..4" Zona
+    Evento --> Categoria
+    Evento --> EstadoAdministradoEvento
+    Evento ..> EstadoEvento
     class NormalizadorTexto {
         <<static>>
         +Normalizar(texto)$ string
@@ -123,6 +193,55 @@ classDiagram
     IServicioPerfil ..> IServicioIdentidad
     IServicioPerfil ..> IRepositorioUsuarios
     IServicioCuenta ..> Respuesta~T~
+    class IRepositorioEventos {
+        <<interface>>
+        +ObtenerConZonasAsync(id, incluirEliminados, ct)
+        +ListarAdminAsync(filtro, ahora, ct)
+        +ObtenerDetalleAdminAsync(id, ahora, ct)
+        +ExisteNombreEnFechaAsync(nombre, fecha, excluirId, ct) bool
+    }
+    class IRepositorioCategorias {
+        <<interface>>
+        +ListarAsync(ct)
+        +ExisteNombreAsync(nombre, excluirId, ct) bool
+        +ContarEventosAsync(categoriaId, ct) int
+    }
+    class IConsultaVentas {
+        <<interface>>
+        +ContarBoletosAsync(eventoId, ct) int
+    }
+    class IAlmacenamientoArchivos {
+        <<interface>>
+        +GuardarBannerAsync(archivo, ct) Resultado~string~
+        +EliminarAsync(ruta, ct)
+    }
+    class IServicioAdministracionEventos {
+        <<interface>>
+        +ListarAsync(filtro, ct)
+        +ObtenerDetalleAsync(id, ct)
+        +CrearAsync(dto, banner, ct)
+        +EditarAsync(id, dto, banner, ct)
+        +PublicarAsync(id, ct)
+        +DespublicarAsync(id, ct)
+        +EliminarAsync(id, ct)
+        +RestaurarAsync(id, ct)
+    }
+    class IServicioCategorias {
+        <<interface>>
+        +ListarAsync(ct)
+        +CrearAsync(dto, ct)
+        +RenombrarAsync(id, dto, ct)
+        +DesactivarAsync(id, ct)
+        +ReactivarAsync(id, ct)
+        +EliminarAsync(id, ct)
+    }
+    IRepositorio~T~ <|-- IRepositorioEventos
+    IRepositorio~T~ <|-- IRepositorioCategorias
+    IServicioAdministracionEventos ..> IRepositorioEventos
+    IServicioAdministracionEventos ..> IConsultaVentas
+    IServicioAdministracionEventos ..> IAlmacenamientoArchivos
+    IServicioAdministracionEventos ..> IUnidadDeTrabajo
+    IServicioCategorias ..> IRepositorioCategorias
     IServicioAdministracionUsuarios ..> IRepositorioUsuarios
     IServicioAdministracionUsuarios ..> IServicioIdentidad
     IServicioAdministracionUsuarios ..> IUnidadDeTrabajo

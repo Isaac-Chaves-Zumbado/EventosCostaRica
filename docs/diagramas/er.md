@@ -33,7 +33,49 @@ erDiagram
     }
     AspNetUsers ||--|| AspNetUserRoles : "tiene un rol"
     AspNetRoles ||--o{ AspNetUserRoles : "asignado a"
+
+    Categorias {
+        int Id PK
+        string Nombre "2-50"
+        string NombreNormalizado UK
+        bool Activa
+    }
+    Eventos {
+        int Id PK
+        string Nombre "3-150"
+        string NombreNormalizado "UK con FechaDia (filtrado)"
+        string Descripcion "≤2000"
+        datetime FechaInicio "hora CR"
+        date FechaDia
+        string Lugar "3-200"
+        string BusquedaNormalizada
+        int CategoriaId FK
+        string RutaBanner "nullable"
+        int Filas "1-10"
+        int AsientosPorFila "1-10"
+        string EstadoAdministrado "Borrador | Publicado | Cancelado"
+        bool Reprogramado
+        datetime FechaOriginal "nullable"
+        string LugarOriginal "nullable"
+        bool Eliminado
+        datetime FechaEliminacion "nullable"
+        datetime FechaCancelacion "nullable"
+        datetime FechaCreacion
+    }
+    Zonas {
+        int Id PK
+        int EventoId FK
+        string Nombre "1-50"
+        int FilaInicial "1-10"
+        int FilaFinal "1-10"
+        int Precio "colones, 1-5.000.000"
+    }
+    Categorias ||--o{ Eventos : "clasifica (RESTRICT)"
+    Eventos ||--|{ Zonas : "1 a 4"
 ```
+
+Índice único filtrado en `Eventos`: (`NombreNormalizado`, `FechaDia`) WHERE
+`EstadoAdministrado <> 'Cancelado' AND Eliminado = 0`. Global Query Filter: `Eliminado = 0`.
 
 Las tablas `AspNetUserClaims`, `AspNetUserLogins`, `AspNetUserTokens` y `AspNetRoleClaims` de
 Identity existen, pero no tienen uso funcional.
