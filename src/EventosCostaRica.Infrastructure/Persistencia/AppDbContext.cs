@@ -1,3 +1,4 @@
+using EventosCostaRica.Domain.Eventos;
 using EventosCostaRica.Infrastructure.Identidad;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -16,6 +17,15 @@ public sealed class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRo
         : base(options)
     {
     }
+
+    /// <summary>Categorías de eventos.</summary>
+    public DbSet<Categoria> Categorias => Set<Categoria>();
+
+    /// <summary>Eventos.</summary>
+    public DbSet<Evento> Eventos => Set<Evento>();
+
+    /// <summary>Zonas de precio.</summary>
+    public DbSet<Zona> Zonas => Set<Zona>();
 
     /// <inheritdoc />
     protected override void OnModelCreating(ModelBuilder builder)

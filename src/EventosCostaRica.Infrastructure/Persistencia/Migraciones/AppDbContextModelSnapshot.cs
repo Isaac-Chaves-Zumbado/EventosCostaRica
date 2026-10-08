@@ -17,6 +17,153 @@ namespace EventosCostaRica.Infrastructure.Persistencia.Migraciones
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.12");
 
+            modelBuilder.Entity("EventosCostaRica.Domain.Eventos.Categoria", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Activa")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NombreNormalizado")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NombreNormalizado")
+                        .IsUnique();
+
+                    b.ToTable("Categorias", (string)null);
+                });
+
+            modelBuilder.Entity("EventosCostaRica.Domain.Eventos.Evento", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("AsientosPorFila")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("BusquedaNormalizada")
+                        .IsRequired()
+                        .HasMaxLength(400)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("CategoriaId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Eliminado")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("EstadoAdministrado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("FechaCancelacion")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateOnly>("FechaDia")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("FechaEliminacion")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("FechaInicio")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("FechaOriginal")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Filas")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Lugar")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LugarOriginal")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("NombreNormalizado")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Reprogramado")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("RutaBanner")
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoriaId");
+
+                    b.HasIndex("NombreNormalizado", "FechaDia")
+                        .IsUnique()
+                        .HasFilter("\"EstadoAdministrado\" <> 'Cancelado' AND \"Eliminado\" = 0");
+
+                    b.HasIndex("EstadoAdministrado", "Eliminado", "FechaInicio");
+
+                    b.ToTable("Eventos", (string)null);
+                });
+
+            modelBuilder.Entity("EventosCostaRica.Domain.Eventos.Zona", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("EventoId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("FilaFinal")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("FilaInicial")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Nombre")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Precio")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EventoId");
+
+                    b.ToTable("Zonas", (string)null);
+                });
+
             modelBuilder.Entity("EventosCostaRica.Infrastructure.Identidad.ApplicationUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -239,6 +386,26 @@ namespace EventosCostaRica.Infrastructure.Persistencia.Migraciones
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("EventosCostaRica.Domain.Eventos.Evento", b =>
+                {
+                    b.HasOne("EventosCostaRica.Domain.Eventos.Categoria", "Categoria")
+                        .WithMany()
+                        .HasForeignKey("CategoriaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Categoria");
+                });
+
+            modelBuilder.Entity("EventosCostaRica.Domain.Eventos.Zona", b =>
+                {
+                    b.HasOne("EventosCostaRica.Domain.Eventos.Evento", null)
+                        .WithMany("Zonas")
+                        .HasForeignKey("EventoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", null)
@@ -288,6 +455,11 @@ namespace EventosCostaRica.Infrastructure.Persistencia.Migraciones
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("EventosCostaRica.Domain.Eventos.Evento", b =>
+                {
+                    b.Navigation("Zonas");
                 });
 #pragma warning restore 612, 618
         }

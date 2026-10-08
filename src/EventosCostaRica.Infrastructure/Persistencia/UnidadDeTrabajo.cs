@@ -58,6 +58,10 @@ internal sealed class UnidadDeTrabajo : IUnidadDeTrabajo
         {
             throw new BaseDatosOcupadaException("La base de datos está ocupada.", ex);
         }
+        catch (DbUpdateException ex) when (EsViolacionUnica(ex.InnerException))
+        {
+            throw new ConflictoUnicidadException("Se violó una restricción de unicidad.", ex);
+        }
     }
 
     /// <inheritdoc />
@@ -80,6 +84,12 @@ internal sealed class UnidadDeTrabajo : IUnidadDeTrabajo
     /// <returns>Verdadero si la base estaba ocupada.</returns>
     internal static bool EsBaseOcupada(Exception? error) =>
         error is SqliteException { SqliteErrorCode: 5 or 6 };
+
+    /// <summary>Indica si el error es una violación de UNIQUE o PRIMARY KEY (SQLITE_CONSTRAINT).</summary>
+    /// <param name="error">Error.</param>
+    /// <returns>Verdadero si se violó una restricción de unicidad.</returns>
+    internal static bool EsViolacionUnica(Exception? error) =>
+        error is SqliteException { SqliteErrorCode: 19, SqliteExtendedErrorCode: 2067 or 1555 };
 
     /// <summary>Adaptador de <see cref="IDbContextTransaction"/>.</summary>
     private sealed class Transaccion : ITransaccion
