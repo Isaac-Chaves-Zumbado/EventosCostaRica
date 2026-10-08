@@ -109,6 +109,36 @@ classDiagram
     Evento --> Categoria
     Evento --> EstadoAdministradoEvento
     Evento ..> EstadoEvento
+    class PosicionAsiento {
+        <<record struct>>
+        +int Fila
+        +int Numero
+        +Parsear(texto)$ Resultado~PosicionAsiento~
+        +ToString() string
+    }
+    class Compra {
+        +string Codigo
+        +Guid CompradorId
+        +int EventoId
+        +DateTime FechaCompra
+        +int Total
+        +Guid TokenIdempotencia
+        +Crear(evento, compradorId, asientos, vendidos, codigo, token, ahora)$ Resultado~Compra~
+    }
+    class Boleto {
+        +int CompraId
+        +int EventoId
+        +int ZonaId
+        +int Fila
+        +int Numero
+        +int PrecioPagado
+    }
+    Entidad~TId~ <|-- Compra
+    Entidad~TId~ <|-- Boleto
+    Compra "1" *-- "1..*" Boleto
+    Compra --> Evento
+    Boleto --> Zona
+    Boleto ..> PosicionAsiento
     class NormalizadorTexto {
         <<static>>
         +Normalizar(texto)$ string
@@ -254,6 +284,29 @@ classDiagram
         +ObtenerDetalleAsync(id, esAdministrador, ct) Respuesta~EventoDetallePublicoDto~
     }
     IServicioCartelera ..> IRepositorioCartelera
+    class IRepositorioCompras {
+        <<interface>>
+        +ObtenerPorTokenAsync(compradorId, token, ct)
+        +ObtenerAsientosVendidosAsync(eventoId, ct)
+        +ObtenerComprobanteAsync(codigo, compradorId, ct)
+    }
+    class IGeneradorCodigoCompra {
+        <<interface>>
+        +Generar() string
+    }
+    class IServicioCompras {
+        <<interface>>
+        +ObtenerMapaAsync(eventoId, ct)
+        +ObtenerDisponibilidadAsync(eventoId, ct)
+        +PrepararResumenAsync(seleccion, ct)
+        +ConfirmarCompraAsync(compradorId, dto, ct)
+        +ObtenerComprobanteAsync(compradorId, codigo, ct)
+    }
+    IRepositorio~T~ <|-- IRepositorioCompras
+    IServicioCompras ..> IRepositorioCompras
+    IServicioCompras ..> IRepositorioEventos
+    IServicioCompras ..> IGeneradorCodigoCompra
+    IServicioCompras ..> IUnidadDeTrabajo
     IServicioAdministracionUsuarios ..> IRepositorioUsuarios
     IServicioAdministracionUsuarios ..> IServicioIdentidad
     IServicioAdministracionUsuarios ..> IUnidadDeTrabajo

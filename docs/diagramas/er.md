@@ -72,7 +72,34 @@ erDiagram
     }
     Categorias ||--o{ Eventos : "clasifica (RESTRICT)"
     Eventos ||--|{ Zonas : "1 a 4"
+
+    Compras {
+        int Id PK
+        string Codigo UK "ECR-XXXXXXXX"
+        guid CompradorId FK
+        int EventoId FK
+        datetime FechaCompra "hora CR"
+        int Total "colones"
+        guid TokenIdempotencia "UK con CompradorId"
+    }
+    Boletos {
+        int Id PK
+        int CompraId FK
+        int EventoId FK "UK con Fila y Numero"
+        int ZonaId FK
+        int Fila "1-10"
+        int Numero "1-10"
+        int PrecioPagado "colones"
+    }
+    AspNetUsers ||--o{ Compras : "compra"
+    Eventos ||--o{ Compras : "vende"
+    Compras ||--|{ Boletos : "contiene"
+    Eventos ||--o{ Boletos : "asiento de"
+    Zonas ||--o{ Boletos : "precio de"
 ```
+
+Índice único crítico en `Boletos`: (`EventoId`, `Fila`, `Numero`), un asiento con un solo
+boleto (constitución III). El estado del boleto ("Evento cancelado") se deriva del evento.
 
 Índice único filtrado en `Eventos`: (`NombreNormalizado`, `FechaDia`) WHERE
 `EstadoAdministrado <> 'Cancelado' AND Eliminado = 0`. Global Query Filter: `Eliminado = 0`.
