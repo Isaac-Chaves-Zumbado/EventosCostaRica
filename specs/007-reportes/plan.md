@@ -80,9 +80,9 @@ sequenceDiagram
     C->>S: ExportarIngresosCsvAsync(filtro)
     S->>S: mismo cálculo (mismas filas que la pantalla)
     S->>W: Encabezados(...), Fila(...) × n
-    W-->>S: bytes (UTF-8 con BOM, ";")
+    W-->>S: bytes (UTF-8 con BOM, separador punto y coma)
     S-->>C: 200 ArchivoGeneradoDto
-    C-->>A: File(bytes, "text/csv; charset=utf-8", "ingresos_2026-10-07.csv")
+    C-->>A: File(bytes, text/csv UTF-8, ingresos_2026-10-07.csv)
 ```
 
 ### Ventas por categoría (US3)

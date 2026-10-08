@@ -66,11 +66,11 @@ flowchart TB
     SERV --> ABS
     SERV --> ENT
     SERV --> COM
-    EF -.implementa.-> ABS
-    IDN -.implementa.-> ABS
-    ARC -.implementa.-> ABS
+    EF -.->|implementa| ABS
+    IDN -.->|implementa| ABS
+    ARC -.->|implementa| ABS
     EF --> ENT
-    WEB -.compone en Program.cs.-> INF
+    WEB -.->|compone en Program.cs| INF
 ```
 
 Regla de dependencias: Web → Application → Domain; Infrastructure → Application y Domain. Web
