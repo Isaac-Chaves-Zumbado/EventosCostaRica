@@ -37,7 +37,7 @@ vendidos).
 | Principio / sección | Cumplimiento | Estado |
 |---|---|---|
 | I. Clean Architecture | `CarteleraController` delgado → `IServicioCartelera` → `IRepositorioCartelera` (lectura) | ✅ |
-| I. AutoMapper | No aplica: las proyecciones se hacen en la consulta (`Select` a DTO), más eficiente que mapear entidades | ✅ |
+| I. AutoMapper | `PerfilMapeoCartelera`: `ProjectTo<EventoTarjetaDto>` y `ProjectTo<EventoDetallePublicoDto>` (`PrecioDesde` = `Zonas.Min(Precio)` en el perfil); vendidos por consulta agregada de la página (001 R19) | ✅ |
 | II. `Respuesta<T>` | Ambos métodos; evento no visible → 404 (nunca `null`) | ✅ |
 | III. Integridad | Respeta el filtro de borrado lógico; la hora sale de `RelojCostaRica` | ✅ |
 | IV. Calidad | Solo lecturas `AsNoTracking` con proyección; async | ✅ |
@@ -143,4 +143,6 @@ consultas, para no mezclar proyecciones públicas con el repositorio administrat
 
 ## Complexity Tracking
 
-Sin violaciones que justificar.
+| Desviación | Por qué se necesita | Alternativa más simple descartada porque |
+|---|---|---|
+| Repositorio de lectura `IRepositorioCartelera` que no corresponde a un agregado | La pantalla combina datos de varios agregados (`Evento`, `Zona`, `Categoria`, `Boleto`) en un modelo de solo lectura | Componerla desde los repositorios por agregado cargaría entidades completas y haría N+1 consultas |
