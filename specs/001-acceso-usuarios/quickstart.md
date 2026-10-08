@@ -18,6 +18,7 @@ dotnet user-secrets --project src/EventosCostaRica.Web set "AdministradorInicial
 dotnet user-secrets --project src/EventosCostaRica.Web set "AdministradorInicial:Contrasena" "<contraseña que cumpla la política>"
 dotnet user-secrets --project src/EventosCostaRica.Web set "AdministradorInicial:Nombre" "Admin"
 dotnet user-secrets --project src/EventosCostaRica.Web set "AdministradorInicial:Apellidos" "Inicial"
+dotnet user-secrets --project src/EventosCostaRica.Web set "DatosDemo:ContrasenaClientes" "<contraseña que cumpla la política>"   # requerida con la demo habilitada
 dotnet user-secrets --project src/EventosCostaRica.Web set "AutoMapper:LicenseKey" "<clave>"   # opcional
 ```
 

@@ -27,6 +27,7 @@ de publicación.
 | NSubstitute (+ NSubstitute.Analyzers.CSharp 1.0.17) | 6.2.0 | Dobles de prueba |
 | Microsoft.AspNetCore.Mvc.Testing | 10.0.12 | Pruebas de integración web |
 | coverlet.collector | 10.1.0 | Cobertura |
+| Microsoft.Extensions.TimeProvider.Testing | 10.10.0 | `FakeTimeProvider` en pruebas |
 | Tailwind CSS (CLI standalone) | 4.3.3 | Estilos, sin Node |
 | daisyUI (archivos `.mjs` para standalone) | 5.7.47 | Componentes UI |
 | Alpine.js | 3.17.4 | Interactividad ligera |
@@ -163,7 +164,10 @@ de publicación.
 - **Decisión**: `InicializadorBaseDatos` se ejecuta al arrancar: aplica migraciones
   (`MigrateAsync`) y crea, si no existen, los roles y el administrador inicial a partir de
   `Opciones AdministradorInicial` (`Correo`, `Contrasena`, `Nombre`, `Apellidos`), leídas de
-  user-secrets o de variables de entorno, nunca de `appsettings`. Si faltan y no existe ningún
+  user-secrets o de variables de entorno, nunca de `appsettings`. Con la demo habilitada, la
+  contraseña común de los clientes demo sale de `DatosDemo:ContrasenaClientes` (también en
+  user-secrets) y se valida al arrancar (`ValidateOnStart`): si falta, la aplicación no inicia
+  y el log indica la clave que falta. Si faltan y no existe ningún
   administrador, se registra un error claro y la aplicación no arranca (`ValidateOnStart`).
   `Opciones DatosDemo.Habilitado`: `true` en `appsettings.Development.json` y `false` en
   `appsettings.json`. La semilla demo es idempotente (marca por correo o nombre) y crece por
@@ -183,7 +187,7 @@ de publicación.
 
 - **Decisión**: `scripts/tailwind.ps1` descarga `tailwindcss-windows-x64.exe` v4.3.3 y
   `daisyui.mjs`/`daisyui-theme.mjs` v5.7.47 a `tools/` (ignorada por Git). Entrada
-  `src/EventosCostaRica.Web/Styles/app.css` (`@import "tailwindcss"; @plugin "./daisyui.mjs"`,
+  `src/EventosCostaRica.Web/Styles/app.css` (`@import "tailwindcss"; @plugin "../../../tools/daisyui.mjs"`,
   temas `light --default` y `dark --prefersdark`); salida `wwwroot/css/app.css`. Un target de
   MSBuild en Web ejecuta el CLI antes de compilar si el ejecutable existe; `--watch` en
   desarrollo. Alpine.js 3.17.4 copiado en `wwwroot/lib/alpinejs/` (funciona sin internet en la
@@ -215,3 +219,26 @@ de publicación.
   cambia su funcionamiento.
 - **Razón**: la constitución exige AutoMapper "con licencia configurada"; la clave no se
   versiona.
+
+## R19. Vistas con DTOs y proyecciones con AutoMapper (constitución I)
+
+- **Decisión**:
+  - Las vistas de formularios simples se enlazan directamente a los DTOs de Application
+    (`IniciarSesionDto`, `RegistroClienteDto`, `CambiarContrasenaDto`, `CrearUsuarioDto`…).
+    Los datos de ruta como `returnUrl` viajan como parámetros de la acción. Los ViewModels
+    existen solo en pantallas compuestas, que combinan varios DTOs o agregan listas de
+    opciones: `PerfilViewModel` (perfil + cambio de contraseña), `ListadoUsuariosViewModel`,
+    `RestablecerContrasenaViewModel` (usuario + formulario), `EventoFormularioViewModel` y
+    `ListadoEventosAdminViewModel`.
+  - Todo mapeo entidad → DTO de lectura usa perfiles de AutoMapper con
+    `ProjectTo<TDto>(mapper.ConfigurationProvider, parametros)`, que se traduce a SQL. Los
+    valores dependientes del momento (por ejemplo `ahora`) se pasan como parámetros de
+    proyección.
+  - Los conteos y sumas que no son atributos de la entidad (vendidos, ingresos) se obtienen
+    con una consulta agregada aparte (`GROUP BY`) para los ids de la página y se combinan con
+    los DTOs proyectados. Los reportes de 007, que solo devuelven filas agregadas, proyectan con
+    LINQ y lo justifican en su Complexity Tracking.
+- **Razón**: cumple el principio I (vistas con DTOs; mapeo con perfiles AutoMapper) sin perder
+  rendimiento: `ProjectTo` genera el mismo SQL que un `Select` manual.
+- **Alternativas**: un ViewModel por formulario (duplica los DTOs y la constitución lo
+  restringe); `Select` manual (la constitución exige perfiles de AutoMapper).
