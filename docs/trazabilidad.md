@@ -23,7 +23,7 @@ funcionales (FR) que la cubren. Se actualiza si cambia alguna spec.
 | **Detalle de evento** — fecha, lugar, banner, vendido o no | 004 | FR-005, FR-006, FR-008 | US3 |
 | Avanzar a compra si no está vendido y ver asientos disponibles | 004, 005 | 004 FR-006, FR-007 · 005 FR-002 | 004 US3 · 005 US1 |
 | ~100 personas, distribución de asientos (ej. 10×10) | 003, 005 | 003 FR-003, FR-004 · 005 FR-002 | 003 US1 · 005 US1 |
-| **Compra de boletos** — escoger asientos y comprarlos | 005 | FR-001 a FR-011 | US1, US2, US3 |
+| **Compra de boletos** — escoger asientos y comprarlos | 005 | FR-001 a FR-011, FR-016 | US1, US2, US3 |
 | "No se hará la parte del pago" | 005 | FR-013 | — |
 | **Ver mis boletos** — admin y cliente: evento, fecha y asientos | 006 | FR-001 a FR-008 | US1 a US4 |
 

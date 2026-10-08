@@ -56,6 +56,10 @@ stateDiagram-v2
         Venta final: nunca vuelve a Disponible.
         Un asiento tiene como máximo un boleto activo.
     end note
+    note left of Seleccionado
+        El mapa se actualiza cada 15 s: si otro
+        comprador lo vende, se quita con aviso.
+    end note
 ```
 
 ## Boleto (specs 005 y 006)
