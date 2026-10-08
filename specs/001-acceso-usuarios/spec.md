@@ -46,6 +46,9 @@ muestra las opciones de administración y cerrar sesión volviendo al estado de 
 4. **Given** un usuario desactivado por un administrador, **When** intenta iniciar sesión con
    credenciales correctas, **Then** se le niega el acceso con el mensaje "Tu cuenta está
    desactivada. Contacta a un administrador".
+5. **Given** un usuario marcado "debe cambiar contraseña" (contraseña asignada por un
+   administrador, spec 002), **When** inicia sesión correctamente, **Then** es llevado a la
+   pantalla obligatoria de cambio de contraseña y no puede usar otra función hasta completarla.
 
 ---
 
@@ -220,6 +223,8 @@ clientes).
 - **FR-016**: Las sesiones MUST expirar tras 30 minutos de inactividad; cada acción del
   usuario renueva el plazo (expiración deslizante). La sesión MUST terminar al cerrar el
   navegador; no existe la opción "Recordarme".
+- **FR-018**: Tras iniciar sesión, un usuario marcado "debe cambiar contraseña" (spec 002
+  FR-014) MUST cambiarla antes de acceder a cualquier otra función, salvo cerrar sesión.
 - **FR-017**: Todo el contenido MUST estar en español y la interfaz MUST ser utilizable en
   celular y computadora, con modo claro/oscuro.
 
@@ -227,7 +232,8 @@ clientes).
 
 - **Usuario**: persona con acceso al sistema. Atributos: nombre, apellidos, correo (único,
   identificador de acceso), contraseña (nunca almacenada en texto plano), rol, estado
-  (activo/desactivado), intentos fallidos y fin de bloqueo.
+  (activo/desactivado), intentos fallidos, fin de bloqueo e indicador "debe cambiar
+  contraseña" (spec 002).
 - **Rol**: Cliente o Administrador. Un usuario tiene exactamente un rol.
 
 ## Success Criteria *(mandatory)*

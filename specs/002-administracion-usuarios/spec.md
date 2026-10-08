@@ -8,6 +8,18 @@
 
 **Input**: User description: "Pantalla exclusiva de administradores para crear, actualizar, desactivar/reactivar y mostrar usuarios: búsqueda, filtros por rol y estado, paginación, cambio de rol, restablecer contraseña y protección del último administrador."
 
+## Clarifications
+
+### Session 2026-10-07
+
+- Q: Tras restablecer la contraseña, ¿el usuario debe cambiarla obligatoriamente en su
+  siguiente inicio de sesión? → A: Sí; aplica tanto a contraseñas restablecidas como a la
+  contraseña inicial de usuarios creados por un administrador.
+- Q: Al restablecer la contraseña de un usuario, ¿se cierran sus sesiones abiertas? → A: Sí,
+  todas sus sesiones se invalidan en su siguiente acción.
+- Q: ¿Puede un administrador restablecer su propia contraseña desde la administración de
+  usuarios? → A: No; para su propia contraseña usa Mi perfil, que exige la contraseña actual.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Consultar usuarios (Priority: P1)
@@ -55,6 +67,8 @@ verificando el menú de administración.
    **Then** ve "Ya existe una cuenta con este correo".
 3. **Given** una contraseña que no cumple la política, **When** intenta crear, **Then** ve las
    reglas incumplidas.
+4. **Given** un usuario creado por un administrador, **When** inicia sesión por primera vez,
+   **Then** debe cambiar su contraseña antes de usar cualquier otra función.
 
 ---
 
@@ -120,9 +134,15 @@ olvidó.
 
 1. **Given** un usuario, **When** el administrador asigna una nueva contraseña válida con
    confirmación, **Then** la anterior deja de funcionar, se elimina cualquier bloqueo por
-   intentos fallidos y ve "Contraseña restablecida".
+   intentos fallidos, todas las sesiones abiertas de ese usuario se cierran en su siguiente
+   acción y ve "Contraseña restablecida".
 2. **Given** una contraseña inválida, **When** intenta restablecer, **Then** ve las reglas
    incumplidas.
+3. **Given** un usuario con contraseña restablecida, **When** inicia sesión con ella, **Then** es
+   llevado a la pantalla obligatoria de cambio de contraseña y no puede usar otra función hasta
+   completarla.
+4. **Given** el administrador sobre su propia cuenta, **When** intenta restablecer su
+   contraseña, **Then** ve "Para cambiar tu contraseña usa Mi perfil" y no hay cambios.
 
 ---
 
@@ -154,18 +174,25 @@ olvidó.
 - **FR-007**: El sistema MUST reemplazar el borrado por desactivación; un usuario desactivado no
   puede iniciar sesión y su historial se conserva.
 - **FR-008**: El administrador MUST poder reactivar usuarios desactivados.
-- **FR-009**: Un administrador MUST NOT poder desactivarse ni quitarse el rol a sí mismo.
+- **FR-009**: Un administrador MUST NOT poder desactivarse, quitarse el rol ni restablecer su
+  propia contraseña desde la administración de usuarios (para esto último usa Mi perfil).
 - **FR-010**: El sistema MUST garantizar que exista siempre al menos un Administrador activo.
-- **FR-011**: El administrador MUST poder restablecer la contraseña de cualquier usuario, lo que
-  además elimina bloqueos por intentos fallidos.
+- **FR-011**: El administrador MUST poder restablecer la contraseña de cualquier otro usuario,
+  lo que además elimina bloqueos por intentos fallidos e invalida todas las sesiones abiertas
+  de ese usuario.
 - **FR-012**: Toda acción de desactivar o reactivar MUST pedir confirmación.
 - **FR-013**: Los cambios de rol y estado MUST aplicarse a la sesión del usuario afectado a más
   tardar en su siguiente acción.
+- **FR-014**: Toda contraseña asignada por un administrador (inicial al crear o restablecida)
+  MUST marcar al usuario como "debe cambiar contraseña"; en su siguiente inicio de sesión el
+  sistema MUST exigir el cambio (contraseña actual, nueva y confirmación, con la política de la
+  spec 001) antes de permitir cualquier otra función, y la nueva MUST ser distinta de la
+  asignada.
 
 ### Key Entities
 
 - **Usuario**: definido en spec 001. Esta funcionalidad gestiona sus datos, rol y estado;
-  añade fecha de registro visible.
+  añade fecha de registro visible y el indicador "debe cambiar contraseña".
 
 ## Success Criteria *(mandatory)*
 
@@ -182,5 +209,6 @@ olvidó.
 
 - No hay auditoría detallada de quién modificó a quién; basta con el registro de eventos
   técnicos del sistema.
-- El administrador comunica personalmente la contraseña inicial o restablecida al usuario.
+- El administrador comunica personalmente la contraseña inicial o restablecida al usuario; es
+  temporal porque el usuario debe cambiarla al entrar.
 - La eliminación física de usuarios queda fuera de alcance.

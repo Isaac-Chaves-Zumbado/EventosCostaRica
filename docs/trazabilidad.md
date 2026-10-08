@@ -7,9 +7,9 @@ funcionales (FR) que la cubren. Se actualiza si cambia alguna spec.
 
 | Exigencia del enunciado | Spec | Requisitos | Historias |
 |---|---|---|---|
-| **Log In** — "Permite ingresar a los usuarios" | 001 | FR-001 a FR-005, FR-015, FR-016 | US1, US4 |
+| **Log In** — "Permite ingresar a los usuarios" | 001 | FR-001 a FR-005, FR-015, FR-016, FR-018 | US1, US4 |
 | Dos tipos de usuario: administradores y clientes | 001, 002 | 001 FR-006, FR-010, FR-011 · 002 FR-004, FR-005 | 001 US2, US3 |
-| **Administración de usuarios** — crear | 002 | FR-004, FR-006 | US2 |
+| **Administración de usuarios** — crear | 002 | FR-004, FR-006, FR-014 | US2 |
 | Administración de usuarios — actualizar | 002 | FR-005, FR-006, FR-013 | US3 |
 | Administración de usuarios — borrar | 002 | FR-007 a FR-010, FR-012 (desactivación) | US4 |
 | Administración de usuarios — mostrar | 002 | FR-002, FR-003 | US1 |
@@ -37,7 +37,7 @@ funcionales (FR) que la cubren. Se actualiza si cambia alguna spec.
 | Reportes | 007 FR-003 a FR-010 |
 | Convenciones de naming, coding y style | Constitución, principio IV |
 | readme con integrantes, repositorio, arquitectura, paquetes, SOLID/patrones | Constitución, "Flujo de Desarrollo y Quality Gates"; `README.md` |
-| Apartado de seguridad (exposición) | 001 FR-002, FR-004, FR-005, FR-008, FR-011, FR-014 · 002 FR-009, FR-010 · 006 FR-006 |
+| Apartado de seguridad (exposición) | 001 FR-002, FR-004, FR-005, FR-008, FR-011, FR-014 · 002 FR-009, FR-010, FR-011, FR-014 · 006 FR-006 |
 
 ## Diagramas de negocio
 

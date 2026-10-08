@@ -19,7 +19,9 @@ flowchart TD
     C -->|Sí| D{👤 ¿Usuario activo?}
     D -->|No| E3[❌ Tu cuenta está desactivada] --> Fin1
     D -->|Sí| R[♻️ Reiniciar intentos]
-    R --> U{¿Venía de una página protegida?}
+    R --> M{🔑 ¿Debe cambiar contraseña?<br/>asignada por admin}
+    M -->|Sí| CP[📝 Cambio obligatorio de contraseña] --> U
+    M -->|No| U{¿Venía de una página protegida?}
     U -->|Sí| P([✅ Volver a esa página])
     U -->|No| H([✅ Ir al inicio con menú según rol])
 
@@ -29,8 +31,8 @@ flowchart TD
     classDef step fill:#87CEEB,stroke:#333,stroke-width:2px,color:darkblue
     class P,H ok
     class E0,E1,E2,E3,BL err
-    class V,B,C,L,D,U dec
-    class S,F,I,R,Fin1 step
+    class V,B,C,L,D,M,U dec
+    class S,F,I,R,CP,Fin1 step
 ```
 
 ## 2. Registro de cliente (spec 001)

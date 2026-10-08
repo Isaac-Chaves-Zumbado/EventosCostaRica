@@ -77,11 +77,16 @@ stateDiagram-v2
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Activo: Registro público o creado por administrador
+    [*] --> Activo: Registro público
+    [*] --> CambioPendiente: Creado por administrador
+    Activo --> CambioPendiente: Administrador restablece contraseña
+    CambioPendiente --> Activo: Usuario cambia su contraseña al iniciar sesión
     Activo --> Bloqueado: 5 intentos fallidos seguidos
-    Bloqueado --> Activo: Pasan 15 minutos / admin restablece contraseña
+    Bloqueado --> Activo: Pasan 15 minutos
+    Bloqueado --> CambioPendiente: Administrador restablece contraseña
     Activo --> Desactivado: Administrador desactiva [no es él mismo ni el último admin]
     Bloqueado --> Desactivado: Administrador desactiva
+    CambioPendiente --> Desactivado: Administrador desactiva
     Desactivado --> Activo: Administrador reactiva
 ```
 
