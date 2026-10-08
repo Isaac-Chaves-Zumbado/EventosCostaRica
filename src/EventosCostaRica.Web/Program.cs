@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AgregarApplication(builder.Configuration["AutoMapper:LicenseKey"]);
+builder.Services.AgregarApplication(builder.Configuration["AutoMapper:LicenseKey"], typeof(EventosCostaRica.Infrastructure.DependencyInjection).Assembly);
 builder.Services.AgregarInfrastructure(builder.Configuration, builder.Environment);
 
 builder.Services.AddControllersWithViews(o =>

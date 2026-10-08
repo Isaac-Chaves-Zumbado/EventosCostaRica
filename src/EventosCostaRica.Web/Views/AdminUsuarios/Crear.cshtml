@@ -1,0 +1,47 @@
+@model CrearUsuarioDto
+@{
+    ViewData["Title"] = "Nuevo usuario";
+}
+<div class="max-w-2xl mx-auto card bg-base-100 shadow">
+    <div class="card-body">
+        <h1 class="card-title text-2xl">Nuevo usuario</h1>
+        <partial name="_ErroresFormulario" />
+        <form method="post" asp-action="Crear" class="grid gap-3 sm:grid-cols-2" novalidate>
+            <fieldset class="fieldset">
+                <label class="label" asp-for="Nombre">Nombre</label>
+                <input class="input w-full" asp-for="Nombre" required maxlength="100" />
+                <span class="text-error text-sm" asp-validation-for="Nombre"></span>
+            </fieldset>
+            <fieldset class="fieldset">
+                <label class="label" asp-for="Apellidos">Apellidos</label>
+                <input class="input w-full" asp-for="Apellidos" required maxlength="100" />
+                <span class="text-error text-sm" asp-validation-for="Apellidos"></span>
+            </fieldset>
+            <fieldset class="fieldset">
+                <label class="label" asp-for="Correo">Correo</label>
+                <input class="input w-full" asp-for="Correo" type="email" required maxlength="150" />
+                <span class="text-error text-sm" asp-validation-for="Correo"></span>
+            </fieldset>
+            <fieldset class="fieldset">
+                <label class="label" asp-for="Rol">Rol</label>
+                <select class="select w-full" asp-for="Rol" asp-items="Html.GetEnumSelectList<RolUsuario>()"></select>
+                <span class="text-error text-sm" asp-validation-for="Rol"></span>
+            </fieldset>
+            <fieldset class="fieldset">
+                <label class="label" asp-for="Contrasena">Contraseña inicial</label>
+                <input class="input w-full" asp-for="Contrasena" type="password" autocomplete="new-password" required minlength="8" />
+                <span class="text-error text-sm" asp-validation-for="Contrasena"></span>
+            </fieldset>
+            <fieldset class="fieldset">
+                <label class="label" asp-for="ConfirmacionContrasena">Confirmar contraseña</label>
+                <input class="input w-full" asp-for="ConfirmacionContrasena" type="password" autocomplete="new-password" required />
+                <span class="text-error text-sm" asp-validation-for="ConfirmacionContrasena"></span>
+            </fieldset>
+            <div role="note" class="alert alert-info sm:col-span-2">El usuario deberá cambiar esta contraseña al iniciar sesión.</div>
+            <div class="flex gap-2 sm:col-span-2">
+                <button type="submit" class="btn btn-primary">Crear usuario</button>
+                <a class="btn btn-ghost" asp-action="Index">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>

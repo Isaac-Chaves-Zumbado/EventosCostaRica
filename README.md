@@ -69,6 +69,9 @@ y Alpine.js 3.17.4 (archivo local en `wwwroot/lib`).
 | Dependency Injection / Options | Registro en `DependencyInjection.cs`; `OpcionesAdministradorInicial`, `OpcionesDatosDemo` |
 | Factory | `Usuario.RegistrarCliente`, `FabricaPrincipalUsuario` (claims de sesión) |
 | Filter / Middleware | `FiltroCambioContrasenaObligatorio`, `ManejadorExcepcionesGlobal` (`IExceptionHandler`) |
+| Transacción inmediata para invariantes | Último administrador activo protegido con `BEGIN IMMEDIATE` en SQLite (spec 002) |
+| Normalización para búsqueda | `NormalizadorTexto` + columnas `BusquedaNormalizada` (búsqueda sin tildes traducida a SQL) |
+| Projection (AutoMapper `ProjectTo`) | Listados mapeados entidad → DTO en la consulta SQL (`PerfilMapeoIdentidad`) |
 
 ## 4. Cómo ejecutar
 

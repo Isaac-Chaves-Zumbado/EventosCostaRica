@@ -1,0 +1,17 @@
+@model UsuarioDetalleDto
+@{
+    var accion = Model.Activo ? "Desactivar" : "Reactivar";
+    ViewData["Title"] = $"{accion} usuario";
+}
+<div class="max-w-lg mx-auto card bg-base-100 shadow">
+    <div class="card-body">
+        <h1 class="card-title">@accion usuario</h1>
+        <p>¿Seguro que deseas @accion.ToLowerInvariant() a <strong>@Model.NombreCompleto</strong> (@Model.Correo)?</p>
+        <div class="card-actions justify-end">
+            <a class="btn" asp-action="Index">Cancelar</a>
+            <form method="post" asp-action="@accion" asp-route-id="@Model.Id">
+                <button type="submit" class="btn btn-warning">@accion</button>
+            </form>
+        </div>
+    </div>
+</div>

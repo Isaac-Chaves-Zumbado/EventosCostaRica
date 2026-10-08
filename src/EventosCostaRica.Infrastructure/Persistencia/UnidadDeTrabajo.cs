@@ -1,4 +1,5 @@
 using EventosCostaRica.Application.Abstracciones;
+using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 
@@ -47,15 +48,38 @@ internal sealed class UnidadDeTrabajo : IUnidadDeTrabajo
     }
 
     /// <inheritdoc />
-    public Task<int> GuardarCambiosAsync(CancellationToken ct) => _contexto.SaveChangesAsync(ct);
+    public async Task<int> GuardarCambiosAsync(CancellationToken ct)
+    {
+        try
+        {
+            return await _contexto.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException ex) when (EsBaseOcupada(ex.InnerException))
+        {
+            throw new BaseDatosOcupadaException("La base de datos está ocupada.", ex);
+        }
+    }
 
     /// <inheritdoc />
     public async Task<ITransaccion> IniciarTransaccionAsync(CancellationToken ct)
     {
-        // Microsoft.Data.Sqlite inicia transacciones no diferidas (BEGIN IMMEDIATE): serializan escrituras.
-        var transaccion = await _contexto.Database.BeginTransactionAsync(ct);
-        return new Transaccion(transaccion);
+        try
+        {
+            // Microsoft.Data.Sqlite inicia transacciones no diferidas (BEGIN IMMEDIATE): serializan escrituras.
+            var transaccion = await _contexto.Database.BeginTransactionAsync(ct);
+            return new Transaccion(transaccion);
+        }
+        catch (SqliteException ex) when (EsBaseOcupada(ex))
+        {
+            throw new BaseDatosOcupadaException("La base de datos está ocupada.", ex);
+        }
     }
+
+    /// <summary>Indica si el error es SQLITE_BUSY o SQLITE_LOCKED.</summary>
+    /// <param name="error">Error.</param>
+    /// <returns>Verdadero si la base estaba ocupada.</returns>
+    internal static bool EsBaseOcupada(Exception? error) =>
+        error is SqliteException { SqliteErrorCode: 5 or 6 };
 
     /// <summary>Adaptador de <see cref="IDbContextTransaction"/>.</summary>
     private sealed class Transaccion : ITransaccion

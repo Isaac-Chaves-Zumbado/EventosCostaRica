@@ -65,6 +65,7 @@ public sealed class InicializadorBaseDatos
         await _contexto.Database.MigrateAsync(ct);
         await CrearRolesAsync();
         await CrearAdministradorInicialAsync();
+        await CompletarBusquedaNormalizadaAsync(ct);
 
         if (_demo.Habilitado)
         {
@@ -73,6 +74,21 @@ public sealed class InicializadorBaseDatos
             {
                 await semilla.SembrarAsync(ct);
             }
+        }
+    }
+
+    /// <summary>Calcula la columna de búsqueda de cuentas creadas antes de la migración de la spec 002.</summary>
+    private async Task CompletarBusquedaNormalizadaAsync(CancellationToken ct)
+    {
+        var pendientes = await _contexto.Users.Where(u => u.BusquedaNormalizada == string.Empty).ToListAsync(ct);
+        foreach (var cuenta in pendientes)
+        {
+            ServicioIdentidad.AplicarDatosDerivados(cuenta);
+        }
+
+        if (pendientes.Count > 0)
+        {
+            await _contexto.SaveChangesAsync(ct);
         }
     }
 

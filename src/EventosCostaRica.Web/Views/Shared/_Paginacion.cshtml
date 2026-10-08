@@ -1,0 +1,37 @@
+@model Paginacion
+@{
+    string Url(int pagina)
+    {
+        var consulta = Context.Request.Query
+            .Where(q => !string.Equals(q.Key, "pagina", StringComparison.OrdinalIgnoreCase))
+            .SelectMany(q => q.Value.Select(v => $"{Uri.EscapeDataString(q.Key)}={Uri.EscapeDataString(v ?? string.Empty)}"))
+            .Append($"pagina={pagina}");
+        return $"{Context.Request.Path}?{string.Join("&", consulta)}";
+    }
+}
+@if (Model.TotalPaginas > 1)
+{
+    <nav class="flex justify-center mt-6" aria-label="Paginación">
+        <div class="join">
+            @if (Model.Pagina > 1)
+            {
+                <a class="join-item btn btn-sm" href="@Url(Model.Pagina - 1)" aria-label="Página anterior">«</a>
+            }
+            @for (var i = 1; i <= Model.TotalPaginas; i++)
+            {
+                if (i == Model.Pagina)
+                {
+                    <span class="join-item btn btn-sm btn-active" aria-current="page">@i</span>
+                }
+                else
+                {
+                    <a class="join-item btn btn-sm" href="@Url(i)">@i</a>
+                }
+            }
+            @if (Model.Pagina < Model.TotalPaginas)
+            {
+                <a class="join-item btn btn-sm" href="@Url(Model.Pagina + 1)" aria-label="Página siguiente">»</a>
+            }
+        </div>
+    </nav>
+}

@@ -1,4 +1,6 @@
+using EventosCostaRica.Application.Comun;
 using EventosCostaRica.Application.Cuentas;
+using EventosCostaRica.Application.Usuarios;
 using EventosCostaRica.Domain.Comun;
 using EventosCostaRica.Domain.Usuarios;
 
@@ -28,6 +30,17 @@ public interface IRepositorioUsuarios
     /// <param name="ct">Token de cancelación.</param>
     /// <returns>Verdadero si el correo ya está en uso.</returns>
     Task<bool> ExisteCorreoAsync(string correo, Guid? excluirId, CancellationToken ct);
+
+    /// <summary>Lista usuarios con búsqueda sin tildes, filtros y paginación de 10 (spec 002).</summary>
+    /// <param name="filtro">Filtro (el término ya viene normalizado o se normaliza en la consulta).</param>
+    /// <param name="ct">Token de cancelación.</param>
+    /// <returns>Página de usuarios ordenada por nombre y apellidos.</returns>
+    Task<ResultadoPaginado<UsuarioListadoDto>> ListarAsync(FiltroUsuariosDto filtro, CancellationToken ct);
+
+    /// <summary>Cuenta los administradores activos (usar dentro de una transacción).</summary>
+    /// <param name="ct">Token de cancelación.</param>
+    /// <returns>Cantidad de administradores activos.</returns>
+    Task<int> ContarAdministradoresActivosAsync(CancellationToken ct);
 }
 
 /// <summary>Resultado de un intento de inicio de sesión.</summary>
@@ -96,6 +109,22 @@ public interface IServicioIdentidad
     /// <param name="ct">Token de cancelación.</param>
     /// <returns>Tarea asíncrona.</returns>
     Task IniciarSesionDirectaAsync(Guid usuarioId, CancellationToken ct);
+
+    /// <summary>
+    /// Asigna una nueva contraseña sin conocer la anterior; quita el bloqueo y rota el security stamp
+    /// (todas las sesiones del usuario caen en su siguiente acción).
+    /// </summary>
+    /// <param name="usuarioId">Usuario.</param>
+    /// <param name="nueva">Nueva contraseña.</param>
+    /// <param name="ct">Token de cancelación.</param>
+    /// <returns>Resultado; error si la contraseña no cumple la política.</returns>
+    Task<Resultado> RestablecerContrasenaAsync(Guid usuarioId, string nueva, CancellationToken ct);
+
+    /// <summary>Rota el security stamp: todas las sesiones del usuario caen en su siguiente acción.</summary>
+    /// <param name="usuarioId">Usuario.</param>
+    /// <param name="ct">Token de cancelación.</param>
+    /// <returns>Tarea asíncrona.</returns>
+    Task InvalidarSesionesAsync(Guid usuarioId, CancellationToken ct);
 
     /// <summary>Renueva la cookie de la sesión actual con los datos más recientes.</summary>
     /// <param name="usuarioId">Usuario.</param>

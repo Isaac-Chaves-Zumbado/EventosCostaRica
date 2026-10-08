@@ -1,0 +1,47 @@
+@model EditarUsuarioDto
+@{
+    ViewData["Title"] = "Editar usuario";
+    var id = (Guid)ViewData["UsuarioId"]!;
+    var esPropia = ViewData["EsPropiaCuenta"] is true;
+}
+<div class="max-w-2xl mx-auto card bg-base-100 shadow">
+    <div class="card-body">
+        <h1 class="card-title text-2xl">Editar usuario</h1>
+        <partial name="_ErroresFormulario" />
+        <form method="post" asp-action="Editar" asp-route-id="@id" class="grid gap-3 sm:grid-cols-2" novalidate>
+            <fieldset class="fieldset">
+                <label class="label" asp-for="Nombre">Nombre</label>
+                <input class="input w-full" asp-for="Nombre" required maxlength="100" />
+                <span class="text-error text-sm" asp-validation-for="Nombre"></span>
+            </fieldset>
+            <fieldset class="fieldset">
+                <label class="label" asp-for="Apellidos">Apellidos</label>
+                <input class="input w-full" asp-for="Apellidos" required maxlength="100" />
+                <span class="text-error text-sm" asp-validation-for="Apellidos"></span>
+            </fieldset>
+            <fieldset class="fieldset">
+                <label class="label" asp-for="Correo">Correo</label>
+                <input class="input w-full" asp-for="Correo" type="email" required maxlength="150" />
+                <span class="text-error text-sm" asp-validation-for="Correo"></span>
+            </fieldset>
+            <fieldset class="fieldset">
+                <label class="label" asp-for="Rol">Rol</label>
+                @if (esPropia)
+                {
+                    <input type="hidden" asp-for="Rol" />
+                    <select class="select w-full" disabled asp-items="Html.GetEnumSelectList<RolUsuario>()" asp-for="Rol"></select>
+                    <span class="text-xs opacity-70">No puedes cambiar tu propio rol.</span>
+                }
+                else
+                {
+                    <select class="select w-full" asp-for="Rol" asp-items="Html.GetEnumSelectList<RolUsuario>()"></select>
+                }
+                <span class="text-error text-sm" asp-validation-for="Rol"></span>
+            </fieldset>
+            <div class="flex gap-2 sm:col-span-2">
+                <button type="submit" class="btn btn-primary">Guardar</button>
+                <a class="btn btn-ghost" asp-action="Index">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>

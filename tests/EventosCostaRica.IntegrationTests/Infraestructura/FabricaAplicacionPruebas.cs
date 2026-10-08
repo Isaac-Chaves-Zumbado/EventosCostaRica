@@ -111,11 +111,16 @@ public class FabricaAplicacionPruebas : WebApplicationFactory<Program>
         {
             services.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
             services.RemoveAll<DbContextOptions<AppDbContext>>();
-            services.AddDbContext<AppDbContext>(o => o.UseSqlite(_conexion));
+            ConfigurarBaseDatos(services);
             services.RemoveAll<TimeProvider>();
             services.AddSingleton<TimeProvider>(Tiempo);
         });
     }
+
+    /// <summary>Registra el contexto de datos (por defecto, SQLite en memoria compartida).</summary>
+    /// <param name="services">Servicios.</param>
+    protected virtual void ConfigurarBaseDatos(IServiceCollection services) =>
+        services.AddDbContext<AppDbContext>(o => o.UseSqlite(_conexion));
 
     /// <inheritdoc />
     protected override void Dispose(bool disposing)

@@ -56,3 +56,31 @@ public interface ITransaccion : IAsyncDisposable
     /// <returns>Tarea asíncrona.</returns>
     Task ConfirmarAsync(CancellationToken ct);
 }
+
+/// <summary>
+/// La base de datos estuvo ocupada por otra escritura más allá del tiempo de espera.
+/// Los servicios la traducen a una respuesta 409 "Intenta de nuevo".
+/// </summary>
+public sealed class BaseDatosOcupadaException : Exception
+{
+    /// <summary>Crea la excepción.</summary>
+    public BaseDatosOcupadaException()
+        : base("La base de datos está ocupada.")
+    {
+    }
+
+    /// <summary>Crea la excepción con un mensaje.</summary>
+    /// <param name="message">Mensaje.</param>
+    public BaseDatosOcupadaException(string message)
+        : base(message)
+    {
+    }
+
+    /// <summary>Crea la excepción con la causa original.</summary>
+    /// <param name="message">Mensaje.</param>
+    /// <param name="innerException">Causa.</param>
+    public BaseDatosOcupadaException(string message, Exception innerException)
+        : base(message, innerException)
+    {
+    }
+}

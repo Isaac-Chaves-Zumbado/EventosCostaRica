@@ -1,5 +1,9 @@
+using AutoMapper;
+using AutoMapper.QueryableExtensions;
 using EventosCostaRica.Application.Abstracciones;
 using EventosCostaRica.Application.Comun;
+using EventosCostaRica.Application.Usuarios;
+using EventosCostaRica.Domain.Comun;
 using EventosCostaRica.Domain.Usuarios;
 using EventosCostaRica.Infrastructure.Persistencia;
 using Microsoft.AspNetCore.Identity;
@@ -12,14 +16,17 @@ internal sealed class RepositorioUsuarios : IRepositorioUsuarios
 {
     private readonly AppDbContext _contexto;
     private readonly ILookupNormalizer _normalizador;
+    private readonly IMapper _mapper;
 
     /// <summary>Crea el repositorio.</summary>
     /// <param name="contexto">Contexto de datos.</param>
     /// <param name="normalizador">Normalizador de Identity (correos en mayúsculas invariantes).</param>
-    public RepositorioUsuarios(AppDbContext contexto, ILookupNormalizer normalizador)
+    /// <param name="mapper">AutoMapper (proyecciones con <c>ProjectTo</c>).</param>
+    public RepositorioUsuarios(AppDbContext contexto, ILookupNormalizer normalizador, IMapper mapper)
     {
         _contexto = contexto;
         _normalizador = normalizador;
+        _mapper = mapper;
     }
 
     /// <inheritdoc />
@@ -45,6 +52,44 @@ internal sealed class RepositorioUsuarios : IRepositorioUsuarios
             .AsNoTracking()
             .AnyAsync(u => u.NormalizedEmail == normalizado && (excluirId == null || u.Id != excluirId), ct);
     }
+
+    /// <inheritdoc />
+    public async Task<ResultadoPaginado<UsuarioListadoDto>> ListarAsync(FiltroUsuariosDto filtro, CancellationToken ct)
+    {
+        var consulta = ConsultaConRol();
+        if (!string.IsNullOrWhiteSpace(filtro.Busqueda))
+        {
+            var patron = NormalizadorTexto.PatronContiene(filtro.Busqueda);
+            consulta = consulta.Where(f => EF.Functions.Like(f.Usuario.BusquedaNormalizada, patron, "\\"));
+        }
+
+        if (filtro.Rol is { } rol)
+        {
+            var nombreRol = ServicioIdentidad.NombreRol(rol);
+            consulta = consulta.Where(f => f.Rol == nombreRol);
+        }
+
+        if (filtro.Estado is { } estado)
+        {
+            var activo = estado == EstadoFiltroUsuario.Activos;
+            consulta = consulta.Where(f => f.Usuario.Activo == activo);
+        }
+
+        var total = await consulta.CountAsync(ct);
+        var pagina = ResultadoPaginado<UsuarioListadoDto>.AjustarPagina(filtro.Pagina, total, FiltroUsuariosDto.TamanoPagina);
+        var elementos = await consulta
+            .OrderBy(f => f.Usuario.Nombre)
+            .ThenBy(f => f.Usuario.Apellidos)
+            .Skip((pagina - 1) * FiltroUsuariosDto.TamanoPagina)
+            .Take(FiltroUsuariosDto.TamanoPagina)
+            .ProjectTo<UsuarioListadoDto>(_mapper.ConfigurationProvider)
+            .ToListAsync(ct);
+        return new ResultadoPaginado<UsuarioListadoDto>(elementos, pagina, FiltroUsuariosDto.TamanoPagina, total);
+    }
+
+    /// <inheritdoc />
+    public Task<int> ContarAdministradoresActivosAsync(CancellationToken ct) =>
+        ConsultaConRol().CountAsync(f => f.Rol == Roles.Administrador && f.Usuario.Activo, ct);
 
     /// <summary>Usuarios unidos con el nombre de su rol.</summary>
     /// <returns>Consulta sin seguimiento.</returns>

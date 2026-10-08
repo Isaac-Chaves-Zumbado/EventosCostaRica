@@ -22,4 +22,7 @@ public sealed class ApplicationUser : IdentityUser<Guid>
 
     /// <summary>Fecha de registro en hora de Costa Rica.</summary>
     public DateTime FechaRegistro { get; set; }
+
+    /// <summary>Nombre, apellidos y correo en minúsculas y sin tildes (búsqueda, spec 002).</summary>
+    public string BusquedaNormalizada { get; set; } = string.Empty;
 }
