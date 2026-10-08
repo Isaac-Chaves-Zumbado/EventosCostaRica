@@ -8,6 +8,20 @@
 
 **Input**: User description: "Registro público de clientes, inicio y cierre de sesión, bloqueo por intentos fallidos, menú de navegación según rol (con submenú de reportes para administradores), Mi perfil (editar nombre/apellidos y cambiar contraseña) y administrador inicial del sistema."
 
+## Clarifications
+
+### Session 2026-10-07
+
+- Q: ¿Tras cuánto tiempo de inactividad expira la sesión? → A: 30 minutos de inactividad,
+  con expiración deslizante (cada acción renueva el plazo).
+- Q: ¿El login tiene opción "Recordarme" para mantener la sesión al cerrar el navegador? →
+  A: No; la sesión termina al cerrar el navegador o tras 30 minutos de inactividad.
+- Q: Al cambiar la contraseña, ¿qué pasa con las otras sesiones abiertas del usuario? → A: Se
+  invalidan en su siguiente acción; la sesión actual permanece abierta.
+- Q: ¿En qué entornos se cargan los datos de demostración? → A: Según configuración: roles y
+  administrador inicial siempre; datos de demostración solo si un ajuste los activa (activado
+  por defecto en el entorno de desarrollo).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Iniciar y cerrar sesión (Priority: P1)
@@ -122,7 +136,9 @@ contraseña verificando el nombre actualizado en el menú.
 2. **Given** datos válidos, **When** guarda cambios de nombre/apellidos, **Then** se actualizan
    y ve "Perfil actualizado".
 3. **Given** la contraseña actual correcta y una nueva válida, **When** cambia la contraseña,
-   **Then** la nueva queda vigente y la anterior deja de funcionar.
+   **Then** la nueva queda vigente, la anterior deja de funcionar, su sesión actual sigue
+   abierta y cualquier otra sesión suya (otro navegador o dispositivo) se cierra en su
+   siguiente acción.
 4. **Given** una contraseña actual incorrecta, **When** intenta cambiarla, **Then** ve
    "La contraseña actual no es correcta" y no hay cambios.
 
@@ -144,6 +160,9 @@ clientes).
    administrador activo con las credenciales definidas en la configuración privada del equipo.
 2. **Given** un sistema ya inicializado, **When** se reinicia, **Then** no se duplican el
    administrador ni los datos de demostración.
+3. **Given** el ajuste de datos de demostración desactivado, **When** se inicia por primera
+   vez, **Then** solo existen los roles y el administrador inicial (sin clientes, eventos ni
+   compras de ejemplo).
 
 ---
 
@@ -161,7 +180,8 @@ clientes).
 - Envío del formulario de login/registro sin datos: se muestran los campos obligatorios
   faltantes.
 - Nombre o apellidos con solo espacios o más de 100 caracteres: se rechazan.
-- La sesión permanece inactiva por mucho tiempo: expira y se solicita iniciar sesión de nuevo.
+- La sesión permanece inactiva 30 minutos: expira y se solicita iniciar sesión de nuevo; al
+  hacerlo, el usuario vuelve a la página que intentaba abrir.
 
 ## Requirements *(mandatory)*
 
@@ -188,14 +208,18 @@ clientes).
   funciones no permitidas para el rol, aunque se ingrese la dirección directamente.
 - **FR-012**: Todo usuario con sesión MUST poder ver su perfil y editar nombre y apellidos; el
   correo y el rol no son editables por el propio usuario.
-- **FR-013**: Todo usuario con sesión MUST poder cambiar su contraseña indicando la actual.
-- **FR-014**: El sistema MUST crear, solo la primera vez, un administrador inicial cuyas
-  credenciales provienen de configuración privada (no del código fuente) y datos de
-  demostración: 2 clientes, categorías y ~8 eventos que cubren todos los estados, con compras
-  de ejemplo.
+- **FR-013**: Todo usuario con sesión MUST poder cambiar su contraseña indicando la actual;
+  al hacerlo, el sistema MUST invalidar sus demás sesiones abiertas y conservar la actual.
+- **FR-014**: El sistema MUST crear, solo la primera vez, los roles y un administrador inicial
+  cuyas credenciales provienen de configuración privada (no del código fuente). Los datos de
+  demostración (2 clientes, categorías y ~8 eventos que cubren todos los estados, con compras
+  de ejemplo) MUST cargarse solo cuando un ajuste de configuración lo active; el ajuste está
+  activado por defecto en el entorno de desarrollo y desactivado en los demás.
 - **FR-015**: Tras iniciar sesión, el sistema MUST devolver al usuario a la página protegida que
   intentaba abrir, solo si pertenece al propio sistema.
-- **FR-016**: Las sesiones MUST expirar tras un periodo de inactividad.
+- **FR-016**: Las sesiones MUST expirar tras 30 minutos de inactividad; cada acción del
+  usuario renueva el plazo (expiración deslizante). La sesión MUST terminar al cerrar el
+  navegador; no existe la opción "Recordarme".
 - **FR-017**: Todo el contenido MUST estar en español y la interfaz MUST ser utilizable en
   celular y computadora, con modo claro/oscuro.
 
