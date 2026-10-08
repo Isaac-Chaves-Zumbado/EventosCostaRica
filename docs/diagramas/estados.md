@@ -15,6 +15,7 @@ stateDiagram-v2
     Borrador --> Borrador: Editar todo
     Borrador --> Publicado: Publicar [banner y fecha futura]
     Borrador --> Eliminado: Eliminar
+    Eliminado --> Borrador: Restaurar [nombre no repetido en la fecha]
     Publicado --> Borrador: Despublicar [sin boletos vendidos]
     Publicado --> Publicado: Editar [reglas según ventas]
     Publicado --> Agotado: Se vende el último asiento
