@@ -5,6 +5,7 @@ using EventosCostaRica.Application.Compras;
 using EventosCostaRica.Application.Cuentas;
 using EventosCostaRica.Application.Eventos;
 using EventosCostaRica.Application.MisBoletos;
+using EventosCostaRica.Application.Reportes;
 using EventosCostaRica.Application.Usuarios;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
@@ -56,5 +57,6 @@ public static class DependencyInjection
         services.AddScoped<IServicioCartelera, ServicioCartelera>();
         services.AddScoped<IServicioCompras, ServicioCompras>();
         services.AddScoped<IServicioMisBoletos, ServicioMisBoletos>();
+        services.AddScoped<IServicioReportes, ServicioReportes>();
     }
 }

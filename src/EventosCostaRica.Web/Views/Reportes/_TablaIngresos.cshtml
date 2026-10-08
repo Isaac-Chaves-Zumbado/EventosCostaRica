@@ -1,0 +1,39 @@
+@using EventosCostaRica.Application.Reportes
+@model (IReadOnlyList<IngresosEventoDto> Eventos, int Boletos, long Ingresos, string EtiquetaTotal)
+@if (Model.Eventos.Count == 0)
+{
+    <div class="card bg-base-100 shadow"><div class="card-body items-center py-4"><p class="opacity-80">Sin ventas en este rango.</p></div></div>
+}
+else
+{
+    <div class="card bg-base-100 shadow overflow-x-auto">
+        <table class="table">
+            <thead><tr><th>Evento</th><th>Fecha del evento</th><th class="text-right">Boletos</th><th class="text-right">Ingresos</th></tr></thead>
+            <tbody>
+                @foreach (var evento in Model.Eventos)
+                {
+                    <tr>
+                        <td>
+                            <details>
+                                <summary class="cursor-pointer font-semibold">@evento.Nombre</summary>
+                                <table class="table table-xs mt-2">
+                                    <thead><tr><th>Zona</th><th class="text-right">Boletos</th><th class="text-right">Ingresos</th></tr></thead>
+                                    <tbody>
+                                        @foreach (var zona in evento.Zonas)
+                                        {
+                                            <tr><td>@zona.Zona</td><td class="text-right">@zona.Boletos</td><td class="text-right">@FormatoCostaRica.Colones(zona.Ingresos)</td></tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </details>
+                        </td>
+                        <td>@FormatoCostaRica.Fecha(evento.FechaInicio)</td>
+                        <td class="text-right">@evento.Boletos</td>
+                        <td class="text-right">@FormatoCostaRica.Colones(evento.Ingresos)</td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot><tr><th colspan="2">@Model.EtiquetaTotal</th><th class="text-right">@Model.Boletos</th><th class="text-right">@FormatoCostaRica.Colones(Model.Ingresos)</th></tr></tfoot>
+        </table>
+    </div>
+}

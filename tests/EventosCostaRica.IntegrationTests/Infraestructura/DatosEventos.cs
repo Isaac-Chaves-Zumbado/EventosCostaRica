@@ -62,9 +62,18 @@ public static class DatosEventos
     /// <param name="compradorId">Comprador.</param>
     /// <param name="asientos">Asientos ("A-1").</param>
     /// <returns>Compra guardada.</returns>
-    public static async Task<Compra> CompraAsync(AppDbContext contexto, Evento evento, Guid compradorId, params string[] asientos)
+    public static Task<Compra> CompraAsync(AppDbContext contexto, Evento evento, Guid compradorId, params string[] asientos) =>
+        CompraEnAsync(contexto, evento, compradorId, evento.FechaInicio > Ahora ? Ahora : evento.FechaInicio.AddDays(-1), asientos);
+
+    /// <summary>Crea y guarda una compra hecha en un momento dado.</summary>
+    /// <param name="contexto">Contexto.</param>
+    /// <param name="evento">Evento con zonas.</param>
+    /// <param name="compradorId">Comprador.</param>
+    /// <param name="ahora">Fecha de compra (el evento debe admitir ventas en ese momento).</param>
+    /// <param name="asientos">Asientos ("A-1").</param>
+    /// <returns>Compra guardada.</returns>
+    public static async Task<Compra> CompraEnAsync(AppDbContext contexto, Evento evento, Guid compradorId, DateTime ahora, params string[] asientos)
     {
-        var ahora = evento.FechaInicio > Ahora ? Ahora : evento.FechaInicio.AddDays(-1);
         var codigo = "ECR-" + Guid.NewGuid().ToString("N")[..8].ToUpperInvariant();
         var resultado = Compra.Crear(evento, compradorId, asientos.Select(a => PosicionAsiento.Parsear(a).Valor).ToList(), new HashSet<PosicionAsiento>(), codigo, Guid.NewGuid(), ahora);
         Assert.True(resultado.EsCorrecto, resultado.Mensaje);

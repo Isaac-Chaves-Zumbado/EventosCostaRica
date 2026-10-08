@@ -1,0 +1,81 @@
+@using EventosCostaRica.Application.Reportes
+@model EventosCostaRica.Web.Models.Reportes.OcupacionViewModel
+@{
+    ViewData["Title"] = "Ocupación";
+    var reporte = Model.Reporte;
+    var estados = new[] { (EstadoOcupacion.Proximos, "Próximos"), (EstadoOcupacion.Finalizados, "Finalizados"), (EstadoOcupacion.Cancelados, "Cancelados"), (EstadoOcupacion.Todos, "Todos") };
+}
+<partial name="_EncabezadoReporte" />
+
+<form method="get" action="/reportes/ocupacion" class="card bg-base-100 shadow mb-4">
+    <div class="card-body p-4 flex flex-col sm:flex-row sm:items-end gap-3">
+        <fieldset class="fieldset">
+            <label class="label" for="estado">Estado</label>
+            <select id="estado" name="estado" class="select">
+                @foreach (var (valor, texto) in estados)
+                {
+                    <option value="@valor" selected="@(reporte.Filtro.Estado == valor)">@texto</option>
+                }
+            </select>
+        </fieldset>
+        <fieldset class="fieldset">
+            <label class="label" for="categoriaId">Categoría</label>
+            <select id="categoriaId" name="categoriaId" class="select">
+                <option value="">Todas</option>
+                @foreach (var categoria in Model.Categorias)
+                {
+                    <option value="@categoria.Id" selected="@(reporte.Filtro.CategoriaId == categoria.Id)">@categoria.Nombre@(categoria.Activa ? "" : " (inactiva)")</option>
+                }
+            </select>
+        </fieldset>
+        <button type="submit" class="btn btn-primary">Aplicar</button>
+    </div>
+</form>
+
+@if (reporte.Eventos.Count == 0)
+{
+    <div class="card bg-base-100 shadow"><div class="card-body items-center"><p class="opacity-80">No hay eventos para este filtro.</p></div></div>
+}
+else
+{
+    <div class="card bg-base-100 shadow overflow-x-auto">
+        <table class="table">
+            <thead>
+                <tr><th>Evento</th><th>Estado</th><th class="text-right">Capacidad</th><th class="text-right">Vendidos</th><th class="text-right">Disponibles</th><th class="min-w-40">Ocupación</th><th class="text-right">Boletos cancelados</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var evento in reporte.Eventos)
+                {
+                    <tr>
+                        <td>
+                            <details>
+                                <summary class="cursor-pointer font-semibold">@evento.Nombre</summary>
+                                <table class="table table-xs mt-2">
+                                    <thead><tr><th>Zona</th><th class="text-right">Capacidad</th><th class="text-right">Vendidos</th><th class="text-right">Disponibles</th><th class="text-right">Ocupación</th></tr></thead>
+                                    <tbody>
+                                        @foreach (var zona in evento.Zonas)
+                                        {
+                                            <tr><td>@zona.Zona</td><td class="text-right">@zona.Capacidad</td><td class="text-right">@zona.Vendidos</td><td class="text-right">@zona.Disponibles</td><td class="text-right">@FormatoCostaRica.Porcentaje(zona.PorcentajeOcupacion)</td></tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </details>
+                            <span class="text-xs opacity-70">@FormatoCostaRica.Fecha(evento.FechaInicio)</span>
+                        </td>
+                        <td><span class="badge @PresentacionEstado.Clase(evento.Estado)">@PresentacionEstado.Texto(evento.Estado)</span></td>
+                        <td class="text-right">@evento.Capacidad</td>
+                        <td class="text-right">@evento.Vendidos</td>
+                        <td class="text-right">@evento.Disponibles</td>
+                        <td>
+                            <div class="flex items-center gap-2">
+                                <progress class="progress progress-primary w-24" value="@evento.PorcentajeOcupacion.ToString(System.Globalization.CultureInfo.InvariantCulture)" max="100" aria-label="Ocupación de @evento.Nombre"></progress>
+                                <span class="text-sm">@FormatoCostaRica.Porcentaje(evento.PorcentajeOcupacion)</span>
+                            </div>
+                        </td>
+                        <td class="text-right">@evento.BoletosCancelados</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

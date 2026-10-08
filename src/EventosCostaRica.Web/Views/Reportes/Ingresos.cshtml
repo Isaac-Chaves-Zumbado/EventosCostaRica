@@ -1,0 +1,19 @@
+@using EventosCostaRica.Application.Reportes
+@model ReporteIngresosDto
+@{
+    ViewData["Title"] = "Ingresos";
+    ViewData["Aviso"] = Model.Aviso;
+}
+<partial name="_EncabezadoReporte" />
+<partial name="_FiltroRangoFechas" model="Model.Filtro" />
+
+<div class="stats stats-vertical sm:stats-horizontal shadow bg-base-100 mb-4 w-full">
+    <div class="stat"><div class="stat-title">Ingresos vigentes</div><div class="stat-value text-2xl">@FormatoCostaRica.Colones(Model.TotalIngresos)</div><div class="stat-desc">@Model.TotalBoletos boletos</div></div>
+    <div class="stat"><div class="stat-title">Eventos cancelados</div><div class="stat-value text-2xl">@FormatoCostaRica.Colones(Model.TotalCancelados)</div><div class="stat-desc">@Model.TotalBoletosCancelados boletos (fuera del total)</div></div>
+</div>
+
+<h2 class="text-lg font-semibold mb-2">Por evento</h2>
+@await Html.PartialAsync("_TablaIngresos", (Model.Eventos, Model.TotalBoletos, Model.TotalIngresos, "Total"))
+
+<h2 class="text-lg font-semibold mt-6 mb-2">Ingresos de eventos cancelados</h2>
+@await Html.PartialAsync("_TablaIngresos", (Model.Cancelados, Model.TotalBoletosCancelados, Model.TotalCancelados, "Subtotal cancelados"))

@@ -28,3 +28,11 @@ compras demo (005 R9) cubren eventos vigentes, agotados, finalizados y cancelado
   de cancelados, porcentajes y redondeo, Σ categorías = total.
 - `IntegrationTests/Persistencia/ReportesPruebas`: agregaciones traducidas a SQL; con 10.000
   boletos sembrados, cada reporte en menos de 3 s (SC-001).
+
+## Estado de la validación (2026-10-07)
+
+- `dotnet build` sin warnings y `dotnet test` en verde (479 pruebas), incluidas las de formato CSV
+  (BOM, `;`, CRLF, comillas, inyección de fórmulas) y la de rendimiento con 100 eventos y
+  10.000 boletos (cada reporte por debajo de 3 s).
+- **Pendiente (manual)**: abrir los 3 CSV en Excel con configuración regional en español
+  (escenario 9). No se puede automatizar desde este entorno; T035 queda abierta hasta hacerlo.

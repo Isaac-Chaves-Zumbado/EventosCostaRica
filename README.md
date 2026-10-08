@@ -78,6 +78,8 @@ y Alpine.js 3.17.4 (archivo local en `wwwroot/lib`).
 | Idempotency Key | `TokenCompra` del resumen guardado como `TokenIdempotencia` (único por comprador): reenviar la confirmación devuelve la misma compra (spec 005) |
 | Transacción + índice único | Compra dentro de `BEGIN IMMEDIATE` y `UNIQUE (EventoId, Fila, Numero)` en `Boletos`: un asiento nunca se vende dos veces |
 | Post/Redirect/Get | Confirmar redirige a `GET /compras/{codigo}`: recargar el comprobante no repite la compra |
+| Builder | `EscritorCsv` (`Encabezados().Fila()...ObtenerBytes()`): CSV con `;`, BOM, comillas y protección contra inyección de fórmulas (spec 007) |
+| Read model / agregación en SQL | `IRepositorioCartelera`, `IRepositorioMisBoletos` e `IRepositorioReportes`: consultas de solo lectura con `ProjectTo`, `COUNT` y `SUM` en la base |
 
 ## 4. Cómo ejecutar
 
