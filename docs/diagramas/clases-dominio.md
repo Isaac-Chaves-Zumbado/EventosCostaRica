@@ -31,6 +31,17 @@ classDiagram
         +RegistrarCliente(nombre, apellidos, correo, ahora)$ Usuario
         +ActualizarPerfil(nombre, apellidos) Resultado
         +MarcarContrasenaCambiada() void
+        +CrearPorAdministrador(nombre, apellidos, correo, rol, ahora)$ Usuario
+        +ActualizarDatos(nombre, apellidos, correo) Resultado
+        +CambiarRol(nuevoRol, actorId, administradoresActivos) Resultado
+        +Desactivar(actorId, administradoresActivos) Resultado
+        +Reactivar() Resultado
+        +ValidarRestablecimiento(actorId) Resultado
+        +MarcarCambioObligatorio() void
+    }
+    class NormalizadorTexto {
+        <<static>>
+        +Normalizar(texto)$ string
     }
     Entidad~TId~ <|-- Usuario
     Usuario --> RolUsuario
@@ -68,6 +79,8 @@ classDiagram
         +ObtenerPorIdAsync(id, ct) Usuario
         +ObtenerPorCorreoAsync(correo, ct) Usuario
         +ExisteCorreoAsync(correo, excluirId, ct) bool
+        +ListarAsync(filtro, ct) ResultadoPaginado
+        +ContarAdministradoresActivosAsync(ct) int
     }
     class IServicioIdentidad {
         <<interface>>
@@ -78,6 +91,18 @@ classDiagram
         +CambiarContrasenaAsync(id, actual, nueva, ct) Resultado
         +IniciarSesionDirectaAsync(id, ct)
         +RefrescarSesionAsync(id, ct)
+        +RestablecerContrasenaAsync(id, nueva, ct) Resultado
+        +InvalidarSesionesAsync(id, ct)
+    }
+    class IServicioAdministracionUsuarios {
+        <<interface>>
+        +ListarAsync(filtro, ct)
+        +ObtenerAsync(id, ct)
+        +CrearAsync(dto, ct)
+        +EditarAsync(actorId, id, dto, ct)
+        +DesactivarAsync(actorId, id, ct)
+        +ReactivarAsync(actorId, id, ct)
+        +RestablecerContrasenaAsync(actorId, id, dto, ct)
     }
     class IServicioCuenta {
         <<interface>>
@@ -98,4 +123,7 @@ classDiagram
     IServicioPerfil ..> IServicioIdentidad
     IServicioPerfil ..> IRepositorioUsuarios
     IServicioCuenta ..> Respuesta~T~
+    IServicioAdministracionUsuarios ..> IRepositorioUsuarios
+    IServicioAdministracionUsuarios ..> IServicioIdentidad
+    IServicioAdministracionUsuarios ..> IUnidadDeTrabajo
 ```

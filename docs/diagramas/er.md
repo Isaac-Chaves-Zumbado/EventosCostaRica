@@ -20,6 +20,7 @@ erDiagram
         bool Activo
         bool DebeCambiarContrasena
         datetime FechaRegistro "hora CR"
+        string BusquedaNormalizada "≤400, sin tildes"
     }
     AspNetRoles {
         guid Id PK
