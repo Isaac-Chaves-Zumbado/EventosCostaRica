@@ -188,18 +188,19 @@ flowchart TD
     S([👤 Abrir Mis boletos]) --> T{¿Tiene compras?}
     T -->|No| V([📭 Aún no tienes boletos → cartelera])
     T -->|Sí| TAB{Pestaña}
-    TAB -->|Próximos| PX[Eventos futuros no cancelados<br/>fecha ascendente]
-    TAB -->|Pasados| PS[Finalizados o cancelados<br/>fecha descendente]
+    TAB -->|Próximos| PX[Eventos con fecha futura<br/>incluidos cancelados · fecha ascendente]
+    TAB -->|Pasados| PS[Fecha ya alcanzada: finalizados<br/>o cancelados · fecha descendente]
     PX --> CARD[🎫 Tarjeta por evento: nombre, fecha, lugar,<br/>asientos con zona y precio pagado]
     PS --> CARD
     CARD --> EST[🏷️ Estado: Vigente · Reprogramado ·<br/>Finalizado · Evento cancelado]
     EST --> CMP[Desplegar compras del evento]
     CMP --> REC([🧾 Abrir comprobante propio])
+    CARD --> DET([📄 Abrir detalle del evento · spec 004])
 
     classDef ok fill:#90EE90,stroke:#333,stroke-width:2px,color:darkgreen
     classDef dec fill:#FFD700,stroke:#333,stroke-width:2px,color:black
     classDef step fill:#87CEEB,stroke:#333,stroke-width:2px,color:darkblue
-    class V,REC ok
+    class V,REC,DET ok
     class T,TAB dec
     class S,PX,PS,CARD,EST,CMP step
 ```

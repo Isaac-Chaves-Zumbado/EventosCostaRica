@@ -25,7 +25,7 @@ funcionales (FR) que la cubren. Se actualiza si cambia alguna spec.
 | ~100 personas, distribución de asientos (ej. 10×10) | 003, 005 | 003 FR-003, FR-004 · 005 FR-002 | 003 US1 · 005 US1 |
 | **Compra de boletos** — escoger asientos y comprarlos | 005 | FR-001 a FR-011, FR-016 | US1, US2, US3 |
 | "No se hará la parte del pago" | 005 | FR-013 | — |
-| **Ver mis boletos** — admin y cliente: evento, fecha y asientos | 006 | FR-001 a FR-008 | US1 a US4 |
+| **Ver mis boletos** — admin y cliente: evento, fecha y asientos | 006 | FR-001 a FR-009 | US1 a US4 |
 
 ## Consideraciones generales del enunciado
 

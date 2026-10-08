@@ -8,6 +8,16 @@
 
 **Input**: User description: "Pantalla donde Clientes y Administradores ven los boletos que han comprado: nombre del evento, fecha, lugar, asientos con zona y precio pagado, código de compra y estado del evento (vigente, reprogramado, finalizado, cancelado), separados en próximos y pasados, con acceso al comprobante de cada compra."
 
+## Clarifications
+
+### Session 2026-10-07
+
+- Q: ¿En qué pestaña aparece un evento cancelado cuya fecha aún no llega? → A: En "Próximos",
+  con la insignia "Evento cancelado", hasta su fecha original; después pasa a "Pasados".
+- Q: ¿La tarjeta de un evento enlaza a su detalle público? → A: Sí; el nombre y el banner abren
+  el detalle del evento (spec 004), incluido el de eventos finalizados o cancelados en solo
+  lectura.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Ver mis próximos boletos (Priority: P1)
@@ -31,6 +41,8 @@ verificar que cada evento próximo muestra nombre, fecha, lugar y todos sus asie
    boletos" y un enlace a la cartelera.
 4. **Given** varios usuarios, **When** cada uno abre "Mis boletos", **Then** solo ve sus propios
    boletos.
+5. **Given** una tarjeta de evento, **When** pulsa el nombre o el banner, **Then** se abre el
+   detalle público del evento (spec 004).
 
 ---
 
@@ -50,7 +62,8 @@ en "Mis boletos" del comprador.
    insignia "Reprogramado" con la fecha/lugar nuevos destacados y los originales como
    referencia.
 2. **Given** un evento cancelado, **When** el comprador ve sus boletos, **Then** la tarjeta
-   muestra "Evento cancelado" y sus boletos con ese estado, sin eliminarlos.
+   muestra "Evento cancelado" y sus boletos con ese estado, sin eliminarlos; si su fecha aún no
+   llega, la tarjeta permanece en "Próximos".
 3. **Given** un evento vigente sin cambios, **When** se muestra, **Then** aparece como
    "Vigente".
 
@@ -58,7 +71,7 @@ en "Mis boletos" del comprador.
 
 ### User Story 3 - Historial de boletos pasados (Priority: P2)
 
-El usuario consulta los eventos que ya ocurrieron o fueron cancelados.
+El usuario consulta los eventos cuya fecha ya pasó, incluidos los que fueron cancelados.
 
 **Why this priority**: Historial útil, pero secundario a los boletos por usar.
 
@@ -67,9 +80,9 @@ pestaña "Pasados".
 
 **Acceptance Scenarios**:
 
-1. **Given** compras de eventos finalizados o cancelados, **When** abre la pestaña "Pasados",
-   **Then** ve esos eventos ordenados del más reciente al más antiguo con su estado
-   ("Finalizado" o "Evento cancelado").
+1. **Given** compras de eventos cuya hora de inicio ya pasó (finalizados o cancelados), **When**
+   abre la pestaña "Pasados", **Then** ve esos eventos ordenados del más reciente al más
+   antiguo con su estado ("Finalizado" o "Evento cancelado").
 2. **Given** un evento cuya hora de inicio acaba de pasar, **When** recarga "Mis boletos",
    **Then** el evento se mueve de "Próximos" a "Pasados".
 
@@ -109,8 +122,9 @@ desde su tarjeta.
   solo a sus propias compras.
 - **FR-002**: El sistema MUST agrupar los boletos del usuario por evento, mostrando nombre,
   banner, fecha y hora, lugar, cantidad de boletos y cada asiento con zona y precio pagado.
-- **FR-003**: El sistema MUST separar los eventos en "Próximos" (hora de inicio futura y no
-  cancelados, orden ascendente) y "Pasados" (finalizados o cancelados, orden descendente).
+- **FR-003**: El sistema MUST separar los eventos según su hora de inicio vigente: "Próximos"
+  (hora futura, incluidos los cancelados con su insignia, orden ascendente) y "Pasados" (hora
+  alcanzada, finalizados o cancelados, orden descendente).
 - **FR-004**: El sistema MUST mostrar el estado de cada evento: Vigente, Reprogramado (con datos
   originales), Finalizado o Evento cancelado.
 - **FR-005**: El sistema MUST listar las compras de cada evento con código, fecha de compra,
@@ -118,6 +132,8 @@ desde su tarjeta.
 - **FR-006**: El sistema MUST impedir consultar compras o comprobantes de otros usuarios.
 - **FR-007**: Los boletos MUST mostrar siempre el precio pagado, no el precio vigente.
 - **FR-008**: Cada pestaña MUST paginar de 10 en 10 eventos.
+- **FR-009**: Cada tarjeta MUST enlazar al detalle público del evento (spec 004), que muestra
+  en solo lectura los eventos finalizados o cancelados.
 
 ### Key Entities
 
