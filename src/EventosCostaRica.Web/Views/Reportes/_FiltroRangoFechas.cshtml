@@ -1,0 +1,15 @@
+@model EventosCostaRica.Application.Reportes.FiltroRangoFechasDto
+<form method="get" action="@Context.Request.Path" class="card bg-base-100 shadow mb-4">
+    <div class="card-body p-4 flex flex-col sm:flex-row sm:items-end gap-3">
+        <fieldset class="fieldset">
+            <label class="label" for="desde">Compras desde</label>
+            <input id="desde" name="desde" type="date" class="input" value="@Model.Desde?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" />
+        </fieldset>
+        <fieldset class="fieldset">
+            <label class="label" for="hasta">Hasta (incluido)</label>
+            <input id="hasta" name="hasta" type="date" class="input" value="@Model.Hasta?.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)" />
+        </fieldset>
+        <button type="submit" class="btn btn-primary">Aplicar</button>
+        <a class="btn btn-ghost" href="@Context.Request.Path">Últimos 30 días</a>
+    </div>
+</form>

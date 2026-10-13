@@ -1,0 +1,34 @@
+@using EventosCostaRica.Application.Reportes
+@model ReporteCategoriasDto
+@{
+    ViewData["Title"] = "Ventas por categoría";
+    ViewData["Aviso"] = Model.Aviso;
+}
+<partial name="_EncabezadoReporte" />
+<partial name="_FiltroRangoFechas" model="Model.Filtro" />
+
+<div class="card bg-base-100 shadow overflow-x-auto">
+    <table class="table">
+        <thead><tr><th>Categoría</th><th class="text-right">Eventos con ventas</th><th class="text-right">Boletos</th><th class="text-right">Ingresos</th><th class="text-right">% del total</th></tr></thead>
+        <tbody>
+            @if (Model.Categorias.Count == 0)
+            {
+                <tr><td colspan="5" class="text-center opacity-80">Sin ventas vigentes en este rango.</td></tr>
+            }
+            @foreach (var categoria in Model.Categorias)
+            {
+                <tr>
+                    <td>@categoria.Nombre @if (!categoria.Activa) { <span class="badge badge-ghost badge-sm">Inactiva</span> }</td>
+                    <td class="text-right">@categoria.EventosConVentas</td>
+                    <td class="text-right">@categoria.Boletos</td>
+                    <td class="text-right">@FormatoCostaRica.Colones(categoria.Ingresos)</td>
+                    <td class="text-right">@FormatoCostaRica.Porcentaje(categoria.PorcentajeDelTotal)</td>
+                </tr>
+            }
+        </tbody>
+        <tfoot>
+            <tr><th>Total vigente</th><th class="text-right">@Model.Categorias.Sum(c => c.EventosConVentas)</th><th class="text-right">@Model.TotalBoletos</th><th class="text-right">@FormatoCostaRica.Colones(Model.TotalIngresos)</th><th class="text-right">@(Model.Categorias.Count > 0 ? "100,0 %" : "0,0 %")</th></tr>
+            <tr class="opacity-80"><td>@ServicioReportes.FilaEventosCancelados</td><td class="text-right">@Model.FilaCancelados.EventosConVentas</td><td class="text-right">@Model.FilaCancelados.Boletos</td><td class="text-right">@FormatoCostaRica.Colones(Model.FilaCancelados.Ingresos)</td><td class="text-right">—</td></tr>
+        </tfoot>
+    </table>
+</div>

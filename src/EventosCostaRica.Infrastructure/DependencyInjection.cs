@@ -49,6 +49,7 @@ public static class DependencyInjection
         services.AddScoped<IRepositorioCartelera, RepositorioCartelera>();
         services.AddScoped<IRepositorioCompras, RepositorioCompras>();
         services.AddScoped<IRepositorioMisBoletos, RepositorioMisBoletos>();
+        services.AddScoped<IRepositorioReportes, RepositorioReportes>();
         services.AddSingleton<IGeneradorCodigoCompra, GeneradorCodigoCompra>();
         services.AddOptions<OpcionesBanners>().Bind(configuration.GetSection(OpcionesBanners.Seccion));
         services.AddScoped<IAlmacenamientoArchivos, AlmacenamientoArchivosLocal>();
