@@ -27,6 +27,12 @@ public class FabricaAplicacionPruebas : WebApplicationFactory<Program>
 
     private readonly SqliteConnection _conexion = new("DataSource=:memory:");
 
+    /// <summary>
+    /// Raíz web temporal: los banners que guardan la semilla demo y las pruebas de archivos no deben
+    /// caer en el wwwroot real del proyecto. Se copian solo las imágenes que usa la semilla.
+    /// </summary>
+    private readonly string _raizWeb = Path.Combine(Path.GetTempPath(), $"eventoscr-web-{Guid.NewGuid():N}");
+
     /// <summary>Crea la fábrica y abre la conexión en memoria (vive mientras viva la fábrica).</summary>
     public FabricaAplicacionPruebas()
     {
@@ -109,7 +115,12 @@ public class FabricaAplicacionPruebas : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Pruebas");
-        builder.ConfigureAppConfiguration((_, cfg) => cfg.AddInMemoryCollection(Configuracion));
+        builder.UseWebRoot(_raizWeb);
+        builder.ConfigureAppConfiguration((contexto, cfg) =>
+        {
+            CopiarImagenes(Path.Combine(contexto.HostingEnvironment.ContentRootPath, "wwwroot", "img"), Path.Combine(_raizWeb, "img"));
+            cfg.AddInMemoryCollection(Configuracion);
+        });
         builder.ConfigureServices(services =>
         {
             services.RemoveAll<IDbContextOptionsConfiguration<AppDbContext>>();
@@ -133,6 +144,36 @@ public class FabricaAplicacionPruebas : WebApplicationFactory<Program>
         if (disposing)
         {
             _conexion.Dispose();
+            try
+            {
+                Directory.Delete(_raizWeb, recursive: true);
+            }
+            catch (DirectoryNotFoundException)
+            {
+                // La fábrica nunca arrancó el servidor.
+            }
+            catch (IOException)
+            {
+                // Un archivo sigue en uso; la carpeta temporal la limpia el sistema.
+            }
+        }
+    }
+
+    /// <summary>Copia recursivamente las imágenes del proyecto a la raíz web temporal.</summary>
+    /// <param name="origen">Carpeta de origen.</param>
+    /// <param name="destino">Carpeta de destino.</param>
+    private static void CopiarImagenes(string origen, string destino)
+    {
+        if (!Directory.Exists(origen))
+        {
+            return;
+        }
+
+        foreach (var archivo in Directory.EnumerateFiles(origen, "*", SearchOption.AllDirectories))
+        {
+            var copia = Path.Combine(destino, Path.GetRelativePath(origen, archivo));
+            Directory.CreateDirectory(Path.GetDirectoryName(copia)!);
+            File.Copy(archivo, copia, overwrite: true);
         }
     }
 }
