@@ -1,5 +1,6 @@
-using EventosCostaRica.Application.Comun;
 using System.Reflection;
+using EventosCostaRica.Application.Cartelera;
+using EventosCostaRica.Application.Comun;
 using EventosCostaRica.Application.Cuentas;
 using EventosCostaRica.Application.Eventos;
 using EventosCostaRica.Application.Usuarios;
@@ -50,5 +51,6 @@ public static class DependencyInjection
         services.AddScoped<IServicioAdministracionUsuarios, ServicioAdministracionUsuarios>();
         services.AddScoped<IServicioCategorias, ServicioCategorias>();
         services.AddScoped<IServicioAdministracionEventos, ServicioAdministracionEventos>();
+        services.AddScoped<IServicioCartelera, ServicioCartelera>();
     }
 }

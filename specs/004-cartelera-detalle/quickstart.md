@@ -26,3 +26,15 @@ los datos demo de 003 (y las compras de 005 para el evento agotado).
 - `UnitTests/Application/ServicioCarteleraPruebas`: visibilidad por estado y rol (R4).
 - `IntegrationTests/Persistencia/CarteleraPruebas`: filtros traducidos a SQL, exclusión de
   borradores, cancelados, eliminados y pasados, `PrecioDesde` y `Agotado`.
+- `IntegrationTests/Persistencia/CarteleraFiltrosPruebas`: texto sin tildes en nombre y lugar,
+  comodines escapados, recorte a 100, categoría y selector solo con categorías con próximos.
+- `IntegrationTests/Web/DetalleEventoPruebas`: disponibles por zona, reprogramado, cancelado,
+  borrador como visitante (404 "Evento no disponible") y como admin (vista previa).
+
+## Rendimiento medido (SC-002, T026)
+
+`IntegrationTests/Web/CarteleraRendimientoPruebas` siembra 100 eventos publicados y mide una
+solicitud ya calentada a `/`, a `/?texto=lugar%203&pagina=2` y a `/eventos/{id}`. Cada una debe
+responder en menos de 2 s. Resultado del 2026-10-07 (SQLite en memoria, equipo de desarrollo):
+las tres pasan. La prueba completa (siembra + calentamiento + medición) tardó 2,2 s, 0,5 s y
+0,3 s respectivamente; la solicitud medida es una fracción de ese tiempo.

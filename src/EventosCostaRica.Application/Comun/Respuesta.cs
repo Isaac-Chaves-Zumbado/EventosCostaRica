@@ -43,9 +43,10 @@ public sealed record Respuesta<T>
     /// <summary>Error de validación o regla de negocio (400).</summary>
     /// <param name="mensaje">Mensaje general.</param>
     /// <param name="errores">Errores por campo.</param>
+    /// <param name="dato">Dato alternativo a mostrar pese al error (por ejemplo la cartelera sin filtros).</param>
     /// <returns>Respuesta 400.</returns>
-    public static Respuesta<T> Validacion(string mensaje, IReadOnlyDictionary<string, string[]>? errores = null) =>
-        new(false, mensaje, CodigosRespuesta.Validacion, default, errores);
+    public static Respuesta<T> Validacion(string mensaje, IReadOnlyDictionary<string, string[]>? errores = null, T? dato = default) =>
+        new(false, mensaje, CodigosRespuesta.Validacion, dato, errores);
 
     /// <summary>Credenciales inválidas o sin autenticar (401).</summary>
     /// <param name="mensaje">Mensaje para el usuario.</param>
