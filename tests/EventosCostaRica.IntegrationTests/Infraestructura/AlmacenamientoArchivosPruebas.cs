@@ -80,6 +80,15 @@ public sealed class AlmacenamientoArchivosPruebas : IClassFixture<FabricaAplicac
         File.Delete(fuera);
     }
 
+    [Fact]
+    public void RaizWeb_EsTemporalYConLasImagenesDemo()
+    {
+        var (_, raiz) = Crear();
+
+        Assert.StartsWith(Path.GetFullPath(Path.GetTempPath()), Path.GetFullPath(raiz), StringComparison.OrdinalIgnoreCase);
+        Assert.True(File.Exists(Path.Combine(raiz, "img", "demo", "evento1.png")));
+    }
+
     private (IAlmacenamientoArchivos Almacenamiento, string Raiz) Crear()
     {
         var scope = _fabrica.Services.CreateScope();
