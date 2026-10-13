@@ -1,0 +1,85 @@
+@model EventoFormularioViewModel
+@{
+    ViewData["Title"] = Model.EsNuevo ? "Nuevo evento" : "Editar evento";
+    var f = Model.Formulario;
+    var accion = Model.EsNuevo ? "Crear" : "Editar";
+    var volver = Model.EsNuevo ? "Index" : "Detalle";
+    var textoBoton = Model.EsNuevo ? "Crear borrador" : "Guardar cambios";
+}
+<div class="mb-4"><a class="link" asp-action="@volver" asp-route-id="@Model.Id">← Volver</a></div>
+<div class="card bg-base-100 shadow">
+    <div class="card-body">
+        <h1 class="card-title text-2xl">@ViewData["Title"]</h1>
+        @if (Model.SoloLectura)
+        {
+            <div role="alert" class="alert alert-warning">@Evento.MensajeSoloLectura</div>
+        }
+        <partial name="_ErroresFormulario" />
+        <form method="post" asp-action="@accion" asp-route-id="@Model.Id" enctype="multipart/form-data" novalidate>
+            <fieldset disabled="@Model.SoloLectura" class="grid gap-4 md:grid-cols-2">
+                <fieldset class="fieldset md:col-span-2">
+                    <label class="label" asp-for="Formulario.Nombre">Nombre</label>
+                    <input class="input w-full" asp-for="Formulario.Nombre" required maxlength="150" />
+                    <span class="text-error text-sm" asp-validation-for="Formulario.Nombre"></span>
+                </fieldset>
+                <fieldset class="fieldset md:col-span-2">
+                    <label class="label" asp-for="Formulario.Descripcion">Descripción</label>
+                    <textarea class="textarea w-full" rows="4" asp-for="Formulario.Descripcion" maxlength="2000"></textarea>
+                    <span class="text-error text-sm" asp-validation-for="Formulario.Descripcion"></span>
+                </fieldset>
+                <fieldset class="fieldset">
+                    <label class="label" asp-for="Formulario.FechaInicio">Fecha y hora de inicio (hora de Costa Rica)</label>
+                    <input class="input w-full" asp-for="Formulario.FechaInicio" type="datetime-local" required />
+                    <span class="text-error text-sm" asp-validation-for="Formulario.FechaInicio"></span>
+                </fieldset>
+                <fieldset class="fieldset">
+                    <label class="label" asp-for="Formulario.Lugar">Lugar</label>
+                    <input class="input w-full" asp-for="Formulario.Lugar" required maxlength="200" />
+                    <span class="text-error text-sm" asp-validation-for="Formulario.Lugar"></span>
+                </fieldset>
+                <fieldset class="fieldset">
+                    <label class="label" asp-for="Formulario.CategoriaId">Categoría</label>
+                    <select class="select w-full" asp-for="Formulario.CategoriaId" required>
+                        <option value="">Selecciona…</option>
+                        @foreach (var c in Model.Categorias)
+                        {
+                            <option value="@c.Id" selected="@(c.Id == f.CategoriaId)">@(c.Activa ? c.Nombre : c.Nombre + " (inactiva)")</option>
+                        }
+                    </select>
+                    <span class="text-error text-sm" asp-validation-for="Formulario.CategoriaId"></span>
+                </fieldset>
+                <fieldset class="fieldset">
+                    <label class="label" for="banner">Banner (JPG, PNG o WEBP, máximo 2 MB)</label>
+                    <input id="banner" name="banner" type="file" class="file-input w-full" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+                    @if (!string.IsNullOrEmpty(Model.RutaBanner))
+                    {
+                        <partial name="_ImagenBanner" model='new Banner(Model.RutaBanner, f.Nombre, "mt-2 h-20 w-40 object-cover rounded")' />
+                    }
+                </fieldset>
+
+                <div class="md:col-span-2">
+                    <h2 class="text-lg font-semibold mb-2">Distribución y zonas</h2>
+                    @if (Model.TieneVentas)
+                    {
+                        <partial name="_DistribucionBloqueada" model="f" />
+                    }
+                    else
+                    {
+                        <partial name="_EditorZonas" model="f" />
+                    }
+                    <span class="text-error text-sm" asp-validation-for="Formulario.Zonas"></span>
+                </div>
+            </fieldset>
+            @if (!Model.SoloLectura)
+            {
+                <div class="flex gap-2 mt-6">
+                    <button type="submit" class="btn btn-primary">@textoBoton</button>
+                    <a class="btn btn-ghost" asp-action="Index">Cancelar</a>
+                </div>
+            }
+        </form>
+    </div>
+</div>
+@section Scripts {
+    <script src="~/js/editor-zonas.js" asp-append-version="true"></script>
+}

@@ -1,6 +1,7 @@
 using EventosCostaRica.Application.Comun;
 using System.Reflection;
 using EventosCostaRica.Application.Cuentas;
+using EventosCostaRica.Application.Eventos;
 using EventosCostaRica.Application.Usuarios;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
@@ -47,5 +48,7 @@ public static class DependencyInjection
         services.AddScoped<IServicioCuenta, ServicioCuenta>();
         services.AddScoped<IServicioPerfil, ServicioPerfil>();
         services.AddScoped<IServicioAdministracionUsuarios, ServicioAdministracionUsuarios>();
+        services.AddScoped<IServicioCategorias, ServicioCategorias>();
+        services.AddScoped<IServicioAdministracionEventos, ServicioAdministracionEventos>();
     }
 }

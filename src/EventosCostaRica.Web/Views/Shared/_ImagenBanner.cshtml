@@ -1,0 +1,4 @@
+@model Banner
+<img src="@Model.Url" alt="Banner de @Model.NombreEvento" class="@Model.Clases"
+     loading="@(Model.Perezosa ? "lazy" : "eager")"
+     onerror="this.onerror=null;this.src='@Banner.Generico';" />

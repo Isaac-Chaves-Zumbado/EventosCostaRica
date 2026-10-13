@@ -1,6 +1,8 @@
 using EventosCostaRica.Application.Abstracciones;
+using EventosCostaRica.Infrastructure.Archivos;
 using EventosCostaRica.Infrastructure.Identidad;
 using EventosCostaRica.Infrastructure.Persistencia;
+using EventosCostaRica.Infrastructure.Persistencia.Repositorios;
 using EventosCostaRica.Infrastructure.Semilla;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
@@ -40,10 +42,18 @@ public static class DependencyInjection
         services.AddScoped<IRepositorioUsuarios, RepositorioUsuarios>();
         services.AddScoped<IServicioIdentidad, ServicioIdentidad>();
 
+        services.AddScoped<IRepositorioEventos, RepositorioEventos>();
+        services.AddScoped<IRepositorioCategorias, RepositorioCategorias>();
+        services.AddScoped<IConsultaVentas, ConsultaVentas>();
+        services.AddOptions<OpcionesBanners>().Bind(configuration.GetSection(OpcionesBanners.Seccion));
+        services.AddScoped<IAlmacenamientoArchivos, AlmacenamientoArchivosLocal>();
+
         services.AddOptions<OpcionesAdministradorInicial>().Bind(configuration.GetSection(OpcionesAdministradorInicial.Seccion));
         services.AddOptions<OpcionesDatosDemo>().Bind(configuration.GetSection(OpcionesDatosDemo.Seccion)).ValidateOnStart();
         services.AddSingleton<IValidateOptions<OpcionesDatosDemo>, ValidadorOpcionesDatosDemo>();
         services.AddScoped<InicializadorBaseDatos>();
+        services.AddScoped<ISemillaDemo, SemillaEventos>();
+        services.AddScoped<ISemillaDemo, SemillaEstadosEventos>();
         return services;
     }
 

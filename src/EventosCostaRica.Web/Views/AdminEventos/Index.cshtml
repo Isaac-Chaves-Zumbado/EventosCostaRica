@@ -1,0 +1,96 @@
+@model ListadoEventosAdminViewModel
+@{
+    ViewData["Title"] = "Eventos";
+    var resultado = Model.Resultado;
+    var estados = new[] { EstadoEvento.Borrador, EstadoEvento.Publicado, EstadoEvento.Agotado, EstadoEvento.Finalizado, EstadoEvento.Cancelado, EstadoEvento.Eliminado };
+}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <h1 class="text-2xl font-bold">Eventos</h1>
+    <div class="flex gap-2">
+        <a class="btn btn-ghost" href="/admin/categorias">Categorías</a>
+        <a class="btn btn-primary" asp-action="Crear">+ Nuevo evento</a>
+    </div>
+</div>
+
+<form method="get" asp-action="Index" class="card bg-base-100 shadow mb-4">
+    <div class="card-body grid gap-3 md:grid-cols-4 items-end">
+        <fieldset class="fieldset md:col-span-2">
+            <label class="label" for="texto">Buscar por nombre o lugar</label>
+            <input id="texto" name="texto" class="input w-full" value="@Model.Filtro.Texto" maxlength="100" />
+        </fieldset>
+        <fieldset class="fieldset">
+            <label class="label" for="estado">Estado</label>
+            <select id="estado" name="estado" class="select w-full">
+                <option value="">Todos</option>
+                @foreach (var estado in estados)
+                {
+                    <option value="@estado" selected="@(Model.Filtro.Estado == estado)">@(estado == EstadoEvento.Eliminado ? "Eliminados" : PresentacionEstado.Texto(estado))</option>
+                }
+            </select>
+        </fieldset>
+        <fieldset class="fieldset">
+            <label class="label" for="categoriaId">Categoría</label>
+            <select id="categoriaId" name="categoriaId" class="select w-full">
+                <option value="">Todas</option>
+                @foreach (var categoria in Model.Categorias)
+                {
+                    <option value="@categoria.Id" selected="@(Model.Filtro.CategoriaId == categoria.Id)">@categoria.Nombre</option>
+                }
+            </select>
+        </fieldset>
+        <div class="flex gap-2 md:col-span-4">
+            <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
+            @if (Model.HayFiltros)
+            {
+                <a class="btn btn-ghost btn-sm" asp-action="Index">Limpiar filtros</a>
+            }
+        </div>
+    </div>
+</form>
+
+@if (resultado.Elementos.Count == 0)
+{
+    <div class="alert"><span>No se encontraron eventos</span></div>
+}
+else
+{
+    <div class="overflow-x-auto bg-base-100 rounded-box shadow">
+        <table class="table">
+            <thead>
+                <tr><th></th><th>Evento</th><th>Fecha</th><th>Categoría</th><th>Estado</th><th>Vendidos</th><th class="text-right">Acciones</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var e in resultado.Elementos)
+                {
+                    <tr>
+                        <td class="w-20"><partial name="_ImagenBanner" model='new Banner(e.RutaBanner, e.Nombre, "w-16 h-10 object-cover rounded")' /></td>
+                        <td>
+                            <div class="font-semibold">@e.Nombre</div>
+                            <div class="text-xs opacity-70">@e.Lugar</div>
+                        </td>
+                        <td class="whitespace-nowrap">@FormatoCostaRica.Fecha(e.FechaInicio)</td>
+                        <td>@e.Categoria</td>
+                        <td><span class="badge @PresentacionEstado.Clase(e.Estado)">@PresentacionEstado.Texto(e.Estado)</span></td>
+                        <td>@e.Vendidos / @e.Capacidad</td>
+                        <td>
+                            <div class="flex flex-wrap justify-end gap-1">
+                                @if (e.Estado == EstadoEvento.Eliminado)
+                                {
+                                    <form method="post" asp-action="Restaurar" asp-route-id="@e.Id">
+                                        <button type="submit" class="btn btn-xs btn-success">Restaurar</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <a class="btn btn-xs" asp-action="Detalle" asp-route-id="@e.Id">Ver</a>
+                                    <a class="btn btn-xs" asp-action="Editar" asp-route-id="@e.Id">Editar</a>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Paginacion" model="new Paginacion(resultado.Pagina, resultado.TotalPaginas, resultado.TotalElementos)" />
+}

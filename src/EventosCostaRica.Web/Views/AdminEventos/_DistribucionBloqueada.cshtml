@@ -1,0 +1,27 @@
+@model EventoFormularioDto
+<div role="note" class="alert alert-info mb-3">Bloqueado: hay boletos vendidos. Solo puedes cambiar los precios (aplican a compras nuevas).</div>
+<input type="hidden" name="Formulario.Filas" value="@Model.Filas" />
+<input type="hidden" name="Formulario.AsientosPorFila" value="@Model.AsientosPorFila" />
+<p class="mb-2">Distribución: <strong>@Model.Filas filas × @Model.AsientosPorFila asientos</strong></p>
+<div class="overflow-x-auto">
+    <table class="table">
+        <thead><tr><th>Zona</th><th>Filas</th><th>Precio (₡)</th></tr></thead>
+        <tbody>
+            @for (var i = 0; i < Model.Zonas.Count; i++)
+            {
+                var z = Model.Zonas[i];
+                <tr>
+                    <td>
+                        @z.Nombre
+                        <input type="hidden" name="Formulario.Zonas[@i].Id" value="@z.Id" />
+                        <input type="hidden" name="Formulario.Zonas[@i].Nombre" value="@z.Nombre" />
+                        <input type="hidden" name="Formulario.Zonas[@i].FilaInicial" value="@z.FilaInicial" />
+                        <input type="hidden" name="Formulario.Zonas[@i].FilaFinal" value="@z.FilaFinal" />
+                    </td>
+                    <td>@FilaHelper.ALetra(z.FilaInicial)–@FilaHelper.ALetra(z.FilaFinal)</td>
+                    <td><input class="input input-sm w-36" type="number" min="1" max="5000000" name="Formulario.Zonas[@i].Precio" value="@z.Precio" aria-label="Precio de la zona @z.Nombre" /></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

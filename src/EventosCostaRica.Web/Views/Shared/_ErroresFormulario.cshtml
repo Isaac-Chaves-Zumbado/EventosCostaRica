@@ -1,13 +1,19 @@
 @{
-    var errores = ViewData.ModelState[string.Empty]?.Errors;
+    // Errores generales (clave vacía) y de elementos de colecciones (por ejemplo Formulario.Zonas[1].Precio),
+    // que no tienen un mensaje junto a su campo.
+    var errores = ViewData.ModelState
+        .Where(e => e.Key.Length == 0 || e.Key.Contains('[', StringComparison.Ordinal))
+        .SelectMany(e => e.Value!.Errors.Select(x => x.ErrorMessage))
+        .Distinct()
+        .ToList();
 }
-@if (errores is { Count: > 0 })
+@if (errores.Count > 0)
 {
     <div role="alert" class="alert alert-error mb-4">
         <ul>
             @foreach (var error in errores)
             {
-                <li>@error.ErrorMessage</li>
+                <li>@error</li>
             }
         </ul>
     </div>
