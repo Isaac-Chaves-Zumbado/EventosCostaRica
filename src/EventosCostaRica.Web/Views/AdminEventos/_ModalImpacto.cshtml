@@ -1,0 +1,28 @@
+@model EventoAdminDetalleDto
+@{
+    var esBorrador = Model.Estado == EstadoEvento.Borrador;
+    var titulo = esBorrador ? "Eliminar borrador" : "Cancelar evento";
+}
+<div x-data="{ abierto: false }">
+    <a class="btn btn-error" asp-action="ConfirmarEliminacion" asp-route-id="@Model.Id" x-on:click.prevent="abierto = true">@(esBorrador ? "Eliminar" : "Cancelar evento")</a>
+    <dialog class="modal" x-bind:open="abierto" x-on:keydown.escape.window="abierto = false">
+        <div class="modal-box">
+            <h3 class="font-bold text-lg">@titulo</h3>
+            <p class="py-4">
+                @if (esBorrador)
+                {
+                    <span>El borrador se eliminará (podrás restaurarlo desde el filtro "Eliminados").</span>
+                }
+                else
+                {
+                    <span>El evento saldrá de la cartelera y no admitirá compras. Se cancelarán <strong>@Model.Vendidos</strong> boletos.</span>
+                }
+            </p>
+            <div class="modal-action">
+                <button type="button" class="btn" x-on:click="abierto = false">Volver</button>
+                <form method="post" asp-action="Eliminar" asp-route-id="@Model.Id"><button type="submit" class="btn btn-error">Confirmar</button></form>
+            </div>
+        </div>
+        <div class="modal-backdrop" x-on:click="abierto = false"></div>
+    </dialog>
+</div>

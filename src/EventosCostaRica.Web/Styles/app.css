@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@source "../Views";
+@source "../wwwroot/js";
+@plugin "../../../tools/daisyui.mjs" {
+  themes: light --default, dark --prefersdark;
+}

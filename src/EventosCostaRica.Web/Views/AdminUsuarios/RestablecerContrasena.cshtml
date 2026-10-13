@@ -1,0 +1,28 @@
+@model RestablecerContrasenaViewModel
+@{
+    ViewData["Title"] = "Restablecer contraseña";
+}
+<div class="max-w-lg mx-auto card bg-base-100 shadow">
+    <div class="card-body">
+        <h1 class="card-title text-2xl">Restablecer contraseña</h1>
+        <p>Usuario: <strong>@Model.Usuario.NombreCompleto</strong> (@Model.Usuario.Correo)</p>
+        <partial name="_ErroresFormulario" />
+        <form method="post" asp-action="RestablecerContrasena" asp-route-id="@Model.Usuario.Id" class="flex flex-col gap-3" novalidate>
+            <fieldset class="fieldset">
+                <label class="label" asp-for="Formulario.NuevaContrasena">Nueva contraseña</label>
+                <input class="input w-full" asp-for="Formulario.NuevaContrasena" type="password" autocomplete="new-password" required minlength="8" />
+                <span class="text-error text-sm" asp-validation-for="Formulario.NuevaContrasena"></span>
+            </fieldset>
+            <fieldset class="fieldset">
+                <label class="label" asp-for="Formulario.ConfirmacionContrasena">Confirmar contraseña</label>
+                <input class="input w-full" asp-for="Formulario.ConfirmacionContrasena" type="password" autocomplete="new-password" required />
+                <span class="text-error text-sm" asp-validation-for="Formulario.ConfirmacionContrasena"></span>
+            </fieldset>
+            <div role="note" class="alert alert-info">Se desbloqueará la cuenta, se cerrarán sus sesiones y deberá cambiarla al iniciar sesión.</div>
+            <div class="flex gap-2">
+                <button type="submit" class="btn btn-primary">Restablecer</button>
+                <a class="btn btn-ghost" asp-action="Index">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,19 @@
+@model EventosCostaRica.Web.Models.Compras.AvisoCompraViewModel
+@{
+    ViewData["Title"] = Model.Mensaje;
+}
+<div class="hero py-16">
+    <div class="hero-content text-center">
+        <div class="max-w-md">
+            <h1 class="text-3xl font-bold">@Model.Mensaje</h1>
+            <p class="py-4 opacity-80">No es posible comprar boletos para este evento.</p>
+            <div class="flex gap-2 justify-center">
+                @if (Model.EventoId is { } id)
+                {
+                    <a class="btn btn-ghost" href="/eventos/@id">Ver el evento</a>
+                }
+                <a class="btn btn-primary" href="/">Volver al inicio</a>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,91 @@
+@model ListadoUsuariosViewModel
+@{
+    ViewData["Title"] = "Usuarios";
+    var resultado = Model.Resultado;
+}
+<div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+    <h1 class="text-2xl font-bold">Usuarios</h1>
+    <a class="btn btn-primary" asp-action="Crear">+ Nuevo usuario</a>
+</div>
+
+<form method="get" asp-action="Index" class="card bg-base-100 shadow mb-4">
+    <div class="card-body grid gap-3 md:grid-cols-4 items-end">
+        <fieldset class="fieldset md:col-span-2">
+            <label class="label" for="busqueda">Buscar por nombre, apellidos o correo</label>
+            <input id="busqueda" name="busqueda" class="input w-full" value="@Model.Filtro.Busqueda" maxlength="100" />
+        </fieldset>
+        <fieldset class="fieldset">
+            <label class="label" for="rol">Rol</label>
+            <select id="rol" name="rol" class="select w-full">
+                <option value="">Todos</option>
+                <option value="Cliente" selected="@(Model.Filtro.Rol == RolUsuario.Cliente)">Cliente</option>
+                <option value="Administrador" selected="@(Model.Filtro.Rol == RolUsuario.Administrador)">Administrador</option>
+            </select>
+        </fieldset>
+        <fieldset class="fieldset">
+            <label class="label" for="estado">Estado</label>
+            <select id="estado" name="estado" class="select w-full">
+                <option value="">Todos</option>
+                <option value="Activos" selected="@(Model.Filtro.Estado == EstadoFiltroUsuario.Activos)">Activos</option>
+                <option value="Desactivados" selected="@(Model.Filtro.Estado == EstadoFiltroUsuario.Desactivados)">Desactivados</option>
+            </select>
+        </fieldset>
+        <div class="flex gap-2 md:col-span-4">
+            <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
+            @if (Model.HayFiltros)
+            {
+                <a class="btn btn-ghost btn-sm" asp-action="Index">Limpiar filtros</a>
+            }
+        </div>
+    </div>
+</form>
+
+@if (resultado.Elementos.Count == 0)
+{
+    <div class="alert">
+        <span>No se encontraron usuarios</span>
+        @if (Model.HayFiltros)
+        {
+            <a class="btn btn-sm" asp-action="Index">Limpiar filtros</a>
+        }
+    </div>
+}
+else
+{
+    <div class="overflow-x-auto bg-base-100 rounded-box shadow">
+        <table class="table table-zebra">
+            <thead>
+                <tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th>Registro</th><th class="text-right">Acciones</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var u in resultado.Elementos)
+                {
+                    <tr>
+                        <td>@u.NombreCompleto</td>
+                        <td>@u.Correo</td>
+                        <td>@u.Rol</td>
+                        <td>
+                            @if (u.Activo)
+                            {
+                                <span class="badge badge-success">Activo</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-ghost">Desactivado</span>
+                            }
+                        </td>
+                        <td>@u.FechaRegistro.ToString("dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture)</td>
+                        <td>
+                            <div class="flex flex-wrap justify-end gap-1">
+                                <a class="btn btn-xs" asp-action="Editar" asp-route-id="@u.Id">Editar</a>
+                                <a class="btn btn-xs" asp-action="RestablecerContrasena" asp-route-id="@u.Id">Contraseña</a>
+                                <partial name="_ModalConfirmacion" model="u" />
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <partial name="_Paginacion" model="new Paginacion(resultado.Pagina, resultado.TotalPaginas, resultado.TotalElementos)" />
+}

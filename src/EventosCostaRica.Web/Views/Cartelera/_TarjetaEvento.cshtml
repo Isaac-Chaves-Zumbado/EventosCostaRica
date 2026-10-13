@@ -1,0 +1,27 @@
+@model EventoTarjetaDto
+<article class="card bg-base-100 shadow hover:shadow-lg transition-shadow overflow-hidden">
+    <a href="/eventos/@Model.Id" class="focus-visible:outline-2 focus-visible:outline-primary">
+        <figure class="relative">
+            <partial name="_ImagenBanner" model='new Banner(Model.RutaBanner, Model.Nombre, "w-full h-40 object-cover")' />
+            <div class="absolute top-2 right-2 flex gap-1">
+                @if (Model.Agotado)
+                {
+                    <span class="badge badge-warning">Agotado</span>
+                }
+                @if (Model.Reprogramado)
+                {
+                    <span class="badge badge-info">Reprogramado</span>
+                }
+            </div>
+        </figure>
+    </a>
+    <div class="card-body p-4 gap-1">
+        <span class="badge badge-ghost badge-sm">@Model.Categoria</span>
+        <h2 class="card-title text-lg leading-tight">
+            <a href="/eventos/@Model.Id" class="link link-hover">@Model.Nombre</a>
+        </h2>
+        <p class="text-sm opacity-80">@FormatoCostaRica.Fecha(Model.FechaInicio)</p>
+        <p class="text-sm opacity-80">@Model.Lugar</p>
+        <p class="font-semibold mt-1">Desde @FormatoCostaRica.Colones(Model.PrecioDesde)</p>
+    </div>
+</article>

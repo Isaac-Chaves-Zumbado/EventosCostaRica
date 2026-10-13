@@ -1,0 +1,73 @@
+@model CarteleraDto
+@{
+    ViewData["Title"] = "Inicio";
+    var eventos = Model.Eventos;
+    var aviso = ViewData["Aviso"] as string;
+}
+<section class="mb-6">
+    <h1 class="text-3xl font-bold">Próximos eventos</h1>
+    <p class="opacity-80">Conciertos, teatro, deportes y más en Costa Rica.</p>
+</section>
+
+<form method="get" action="/" class="card bg-base-100 shadow mb-6" role="search">
+    <div class="card-body p-4 grid gap-3 md:grid-cols-[1fr_16rem_auto] items-end">
+        <fieldset class="fieldset">
+            <label class="label" for="texto">Buscar por nombre o lugar</label>
+            <input id="texto" name="texto" type="search" class="input w-full" value="@Model.Filtro.Texto" maxlength="100" placeholder="Ej.: Teatro Nacional" />
+        </fieldset>
+        <fieldset class="fieldset">
+            <label class="label" for="categoriaId">Categoría</label>
+            <select id="categoriaId" name="categoriaId" class="select w-full">
+                <option value="">Todas</option>
+                @foreach (var categoria in Model.Categorias)
+                {
+                    <option value="@categoria.Id" selected="@(Model.Filtro.CategoriaId == categoria.Id)">@categoria.Nombre</option>
+                }
+            </select>
+        </fieldset>
+        <div class="flex gap-2">
+            <button type="submit" class="btn btn-primary">Buscar</button>
+            @if (Model.Filtro.TieneFiltros)
+            {
+                <a class="btn btn-ghost" href="/">Limpiar filtros</a>
+            }
+        </div>
+    </div>
+</form>
+
+@if (aviso is not null)
+{
+    <div role="alert" class="alert alert-warning mb-4"><span>@aviso</span></div>
+}
+
+@if (eventos.Elementos.Count == 0)
+{
+    <div class="hero py-16 bg-base-100 rounded-box">
+        <div class="hero-content text-center">
+            <div class="max-w-md">
+                @if (Model.Filtro.TieneFiltros)
+                {
+                    <h2 class="text-2xl font-bold">No se encontraron eventos</h2>
+                    <p class="py-4 opacity-80">Prueba con otro texto o categoría.</p>
+                    <a class="btn btn-primary" href="/">Limpiar filtros</a>
+                }
+                else
+                {
+                    <h2 class="text-2xl font-bold">No hay eventos próximos por ahora</h2>
+                    <p class="py-4 opacity-80">Vuelve pronto para ver nuevas funciones.</p>
+                }
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <p class="text-sm opacity-70 mb-3">@eventos.TotalElementos @(eventos.TotalElementos == 1 ? "evento" : "eventos")</p>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        @foreach (var evento in eventos.Elementos)
+        {
+            <partial name="_TarjetaEvento" model="evento" />
+        }
+    </div>
+    <partial name="_Paginacion" model="new Paginacion(eventos.Pagina, eventos.TotalPaginas, eventos.TotalElementos)" />
+}

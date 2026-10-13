@@ -1,0 +1,122 @@
+@using System.Text.Json
+@using EventosCostaRica.Web.Models.Compras
+@model MapaViewModel
+@{
+    var mapa = Model.Mapa;
+    ViewData["Title"] = $"Asientos · {mapa.Nombre}";
+    var vendidos = mapa.Vendidos.ToHashSet(StringComparer.Ordinal);
+    var seleccion = Model.Seleccion.ToHashSet(StringComparer.Ordinal);
+    var opcionesJson = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+    var configuracion = JsonSerializer.Serialize(new
+    {
+        urlDisponibilidad = $"/compras/eventos/{mapa.EventoId}/disponibilidad",
+        zonas = mapa.Zonas.Select(z => new { z.Id, z.Nombre, z.FilaInicial, z.FilaFinal, z.Precio }),
+        vendidos = mapa.Vendidos,
+        seleccion = Model.Seleccion,
+    }, opcionesJson);
+    var colorLeyenda = (string color) => color switch
+    {
+        "secondary" => "bg-secondary",
+        "accent" => "bg-accent",
+        "info" => "bg-info",
+        _ => "bg-primary",
+    };
+}
+<div class="mb-4"><a class="link" href="/eventos/@mapa.EventoId">← @mapa.Nombre</a></div>
+<h1 class="text-2xl font-bold">Elige tus asientos</h1>
+<p class="opacity-80 mb-4">@mapa.Nombre · @FormatoCostaRica.Fecha(mapa.FechaInicio) · @mapa.Lugar</p>
+
+<div x-data="mapaAsientos(@configuracion)" x-cloak class="grid gap-6 lg:grid-cols-[1fr_20rem]">
+    <section class="card bg-base-100 shadow" aria-labelledby="titulo-mapa">
+        <div class="card-body px-1 py-3 sm:p-6 items-center">
+            <h2 id="titulo-mapa" class="sr-only">Mapa de asientos</h2>
+            <div role="status" aria-live="polite" class="w-full">
+                <div class="alert alert-warning mb-2" x-show="aviso" x-text="aviso"></div>
+                <div class="alert alert-error mb-2" x-show="!admiteVentas" x-text="mensaje"></div>
+            </div>
+            <div class="w-full max-w-[20rem] text-center text-xs font-bold tracking-widest bg-base-300 rounded py-1 mb-3">ESCENARIO</div>
+            <div class="flex flex-col gap-1" role="group" aria-label="Asientos por fila">
+                <div class="flex gap-1 pl-5" aria-hidden="true">
+                    @for (var n = 1; n <= mapa.AsientosPorFila; n++)
+                    {
+                        <span class="w-6 sm:w-7 text-center text-[10px] opacity-60">@n</span>
+                    }
+                </div>
+                @for (var f = 1; f <= mapa.Filas; f++)
+                {
+                    var letra = FilaHelper.ALetra(f);
+                    var zona = mapa.ZonaDeFila(f)!;
+                    <div class="flex gap-1 items-center" role="group" aria-label="Fila @letra">
+                        <span class="w-4 text-xs font-semibold opacity-70" aria-hidden="true">@letra</span>
+                        @for (var n = 1; n <= mapa.AsientosPorFila; n++)
+                        {
+                            var codigo = $"{letra}-{n}";
+                            <partial name="_Asiento" model="new AsientoViewModel(codigo, letra, n, zona, vendidos.Contains(codigo), seleccion.Contains(codigo))" />
+                        }
+                    </div>
+                }
+            </div>
+            <ul class="flex flex-wrap gap-3 justify-center mt-4 text-sm" aria-label="Zonas y precios">
+                @foreach (var z in mapa.Zonas)
+                {
+                    <li class="flex items-center gap-1"><span class="w-4 h-4 rounded @colorLeyenda(z.Color)" aria-hidden="true"></span>@z.Nombre (@z.FilasTexto) · @FormatoCostaRica.Colones(z.Precio)</li>
+                }
+                <li class="flex items-center gap-1"><span class="w-4 h-4 rounded bg-base-300 text-[10px] flex items-center justify-center" aria-hidden="true">✕</span>Vendido</li>
+                <li class="flex items-center gap-1"><span class="w-4 h-4 rounded ring-2 ring-base-content text-[10px] flex items-center justify-center" aria-hidden="true">✓</span>Seleccionado</li>
+            </ul>
+        </div>
+    </section>
+
+    <aside class="card bg-base-100 shadow h-fit lg:sticky lg:top-4" aria-labelledby="titulo-seleccion">
+        <form class="card-body" method="post" action="/compras/eventos/@mapa.EventoId/resumen">
+            @Html.AntiForgeryToken()
+            <h2 id="titulo-seleccion" class="card-title">Tu selección</h2>
+            <p x-show="seleccion.length === 0" class="opacity-70">Aún no has elegido asientos.</p>
+            <ul class="text-sm divide-y divide-base-200" x-show="seleccion.length > 0">
+                <template x-for="asiento in ordenados()" x-bind:key="asiento">
+                    <li class="flex justify-between py-1">
+                        <span x-text="asiento + ' · ' + zonaDe(asiento).nombre"></span>
+                        <span x-text="colones(zonaDe(asiento).precio)"></span>
+                    </li>
+                </template>
+            </ul>
+            <template x-for="asiento in seleccion" x-bind:key="'campo-' + asiento">
+                <input type="hidden" name="asientos" x-bind:value="asiento" />
+            </template>
+            <div class="flex justify-between font-semibold border-t border-base-300 pt-2">
+                <span x-text="seleccion.length + (seleccion.length === 1 ? ' boleto' : ' boletos')"></span>
+                <span x-text="colones(total())" aria-live="polite"></span>
+            </div>
+            <button type="submit" class="btn btn-primary mt-2" x-bind:disabled="seleccion.length === 0 || !admiteVentas">Continuar</button>
+        </form>
+    </aside>
+</div>
+
+<noscript>
+    <form method="post" action="/compras/eventos/@mapa.EventoId/resumen" class="card bg-base-100 shadow">
+        @Html.AntiForgeryToken()
+        <div class="card-body">
+            <p>Marca los asientos que deseas y pulsa Continuar.</p>
+            @for (var f = 1; f <= mapa.Filas; f++)
+            {
+                var letra = FilaHelper.ALetra(f);
+                var zona = mapa.ZonaDeFila(f)!;
+                <fieldset class="flex flex-wrap gap-2 items-center">
+                    <legend class="font-semibold">Fila @letra · @zona.Nombre · @FormatoCostaRica.Colones(zona.Precio)</legend>
+                    @for (var n = 1; n <= mapa.AsientosPorFila; n++)
+                    {
+                        var codigo = $"{letra}-{n}";
+                        <label class="flex items-center gap-1 text-sm">
+                            <input type="checkbox" name="asientos" value="@codigo" disabled="@vendidos.Contains(codigo)" checked="@seleccion.Contains(codigo)" />@codigo
+                        </label>
+                    }
+                </fieldset>
+            }
+            <button type="submit" class="btn btn-primary mt-2">Continuar</button>
+        </div>
+    </form>
+</noscript>
+
+@section Scripts {
+    <script src="~/js/mapa-asientos.js" asp-append-version="true"></script>
+}
