@@ -17,6 +17,90 @@ namespace EventosCostaRica.Infrastructure.Persistencia.Migraciones
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.12");
 
+            modelBuilder.Entity("EventosCostaRica.Domain.Compras.Boleto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("CompraId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("EventoId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Fila")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Numero")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("PrecioPagado")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ZonaId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompraId");
+
+                    b.HasIndex("ZonaId");
+
+                    b.HasIndex("EventoId", "Fila", "Numero")
+                        .IsUnique();
+
+                    b.ToTable("Boletos", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Boletos_Fila", "\"Fila\" BETWEEN 1 AND 10");
+
+                            t.HasCheckConstraint("CK_Boletos_Numero", "\"Numero\" BETWEEN 1 AND 10");
+                        });
+                });
+
+            modelBuilder.Entity("EventosCostaRica.Domain.Compras.Compra", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Codigo")
+                        .IsRequired()
+                        .HasMaxLength(12)
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("CompradorId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("EventoId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("FechaCompra")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("TokenIdempotencia")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Total")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Codigo")
+                        .IsUnique();
+
+                    b.HasIndex("CompradorId");
+
+                    b.HasIndex("EventoId");
+
+                    b.HasIndex("FechaCompra");
+
+                    b.HasIndex("CompradorId", "TokenIdempotencia")
+                        .IsUnique();
+
+                    b.ToTable("Compras", (string)null);
+                });
+
             modelBuilder.Entity("EventosCostaRica.Domain.Eventos.Categoria", b =>
                 {
                     b.Property<int>("Id")
@@ -386,6 +470,46 @@ namespace EventosCostaRica.Infrastructure.Persistencia.Migraciones
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("EventosCostaRica.Domain.Compras.Boleto", b =>
+                {
+                    b.HasOne("EventosCostaRica.Domain.Compras.Compra", null)
+                        .WithMany("Boletos")
+                        .HasForeignKey("CompraId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EventosCostaRica.Domain.Eventos.Evento", null)
+                        .WithMany()
+                        .HasForeignKey("EventoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EventosCostaRica.Domain.Eventos.Zona", "Zona")
+                        .WithMany()
+                        .HasForeignKey("ZonaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Zona");
+                });
+
+            modelBuilder.Entity("EventosCostaRica.Domain.Compras.Compra", b =>
+                {
+                    b.HasOne("EventosCostaRica.Infrastructure.Identidad.ApplicationUser", null)
+                        .WithMany()
+                        .HasForeignKey("CompradorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("EventosCostaRica.Domain.Eventos.Evento", "Evento")
+                        .WithMany()
+                        .HasForeignKey("EventoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Evento");
+                });
+
             modelBuilder.Entity("EventosCostaRica.Domain.Eventos.Evento", b =>
                 {
                     b.HasOne("EventosCostaRica.Domain.Eventos.Categoria", "Categoria")
@@ -455,6 +579,11 @@ namespace EventosCostaRica.Infrastructure.Persistencia.Migraciones
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("EventosCostaRica.Domain.Compras.Compra", b =>
+                {
+                    b.Navigation("Boletos");
                 });
 
             modelBuilder.Entity("EventosCostaRica.Domain.Eventos.Evento", b =>

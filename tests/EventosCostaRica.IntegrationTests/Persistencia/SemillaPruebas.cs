@@ -42,6 +42,40 @@ public sealed class SemillaPruebas
     }
 
     [Fact]
+    public async Task ConDemo_CreaComprasEnLosEstadosEsperadosYEsIdempotente()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var fabrica = new FabricaAplicacionPruebas();
+        fabrica.Configuracion["DatosDemo:Habilitado"] = "true";
+        fabrica.Configuracion["DatosDemo:ContrasenaClientes"] = FabricaAplicacionPruebas.ContrasenaPrueba;
+        _ = fabrica.Server;
+        await using (var scope = fabrica.Services.CreateAsyncScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<InicializadorBaseDatos>().InicializarAsync(ct);
+        }
+
+        var boletos = await fabrica.ConContextoAsync(c => c.Boletos.CountAsync(ct));
+        var porEvento = await fabrica.ConContextoAsync(c => c.Eventos
+            .Select(e => new { e.Nombre, e.EstadoAdministrado, e.Reprogramado, Capacidad = e.Filas * e.AsientosPorFila, Vendidos = c.Boletos.Count(b => b.EventoId == e.Id) })
+            .ToDictionaryAsync(e => e.Nombre, ct));
+
+        Assert.Equal(porEvento[EventosDemo.Rock].Capacidad, porEvento[EventosDemo.Rock].Vendidos);
+        Assert.True(porEvento[EventosDemo.Sinfonica].Vendidos is > 0 and < 100);
+        Assert.True(porEvento[EventosDemo.Ballet].Vendidos > 0);
+        Assert.Equal(Domain.Eventos.EstadoAdministradoEvento.Cancelado, porEvento[EventosDemo.Jazz].EstadoAdministrado);
+        Assert.True(porEvento[EventosDemo.Jazz].Vendidos > 0);
+        Assert.True(porEvento[EventosDemo.Clasico].Reprogramado);
+        Assert.Equal(0, porEvento[EventosDemo.Feria].Vendidos);
+
+        await using (var scope = fabrica.Services.CreateAsyncScope())
+        {
+            await scope.ServiceProvider.GetRequiredService<InicializadorBaseDatos>().InicializarAsync(ct);
+        }
+
+        Assert.Equal(boletos, await fabrica.ConContextoAsync(c => c.Boletos.CountAsync(ct)));
+    }
+
+    [Fact]
     public async Task SinCredencialesDeAdmin_ElArranqueFallaConMensajeClaro()
     {
         await using var fabrica = new FabricaAplicacionPruebas();

@@ -129,6 +129,8 @@ classDiagram
         +int Total
         +Guid TokenIdempotencia
         +Crear(evento, compradorId, asientos, vendidos, codigo, token, ahora)$ Resultado~Compra~
+        +MensajeVenta(estado)$ string?
+        +CambiarCodigo(codigo)
     }
     class Boleto {
         +int CompraId

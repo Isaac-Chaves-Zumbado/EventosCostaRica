@@ -1,5 +1,6 @@
 using EventosCostaRica.Application.Abstracciones;
 using EventosCostaRica.Infrastructure.Archivos;
+using EventosCostaRica.Infrastructure.Compras;
 using EventosCostaRica.Infrastructure.Identidad;
 using EventosCostaRica.Infrastructure.Persistencia;
 using EventosCostaRica.Infrastructure.Persistencia.Repositorios;
@@ -46,6 +47,8 @@ public static class DependencyInjection
         services.AddScoped<IRepositorioCategorias, RepositorioCategorias>();
         services.AddScoped<IConsultaVentas, ConsultaVentas>();
         services.AddScoped<IRepositorioCartelera, RepositorioCartelera>();
+        services.AddScoped<IRepositorioCompras, RepositorioCompras>();
+        services.AddSingleton<IGeneradorCodigoCompra, GeneradorCodigoCompra>();
         services.AddOptions<OpcionesBanners>().Bind(configuration.GetSection(OpcionesBanners.Seccion));
         services.AddScoped<IAlmacenamientoArchivos, AlmacenamientoArchivosLocal>();
 
@@ -54,6 +57,7 @@ public static class DependencyInjection
         services.AddSingleton<IValidateOptions<OpcionesDatosDemo>, ValidadorOpcionesDatosDemo>();
         services.AddScoped<InicializadorBaseDatos>();
         services.AddScoped<ISemillaDemo, SemillaEventos>();
+        services.AddScoped<ISemillaDemo, SemillaCompras>();
         services.AddScoped<ISemillaDemo, SemillaEstadosEventos>();
         return services;
     }

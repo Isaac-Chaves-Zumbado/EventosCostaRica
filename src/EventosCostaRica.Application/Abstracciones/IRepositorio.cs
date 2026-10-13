@@ -111,4 +111,9 @@ public sealed class ConflictoUnicidadException : Exception
         : base(message, innerException)
     {
     }
+
+    /// <summary>Indica si la restricción violada incluye la columna indicada.</summary>
+    /// <param name="columna">Columna con el formato "Tabla.Columna" (por ejemplo "Compras.Codigo").</param>
+    /// <returns>Verdadero si el mensaje de la base menciona la columna.</returns>
+    public bool Afecta(string columna) => Message.Contains(columna, StringComparison.Ordinal);
 }
