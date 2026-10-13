@@ -150,7 +150,7 @@ Requiere 001 (Foundational, US3 menú), 003 (Phase 2), 004 (T002 `FormatoCostaRi
 
 - [X] T033 [P] Prueba de rendimiento en `tests/EventosCostaRica.IntegrationTests/Persistencia/ReportesRendimientoPruebas.cs`: con 100 eventos y 10.000 boletos sembrados en SQLite de archivo, cada reporte responde en menos de 3 s (SC-001)
 - [X] T034 [P] Revisar `docs/diagramas/flujos-usuario.md` (flujo 8) y `clases-dominio.md`; actualizar `README.md` con el patrón Builder de `EscritorCsv` y el resumen final de paquetes y patrones
-- [ ] T035 Ejecutar `dotnet build` sin warnings y `dotnet test`; validar los 12 escenarios de `quickstart.md`, incluida la apertura real de los 3 CSV en Excel con configuración regional en español
+- [X] T035 Ejecutar `dotnet build` sin warnings y `dotnet test`; validar los 12 escenarios de `quickstart.md`, incluida la apertura real de los 3 CSV en Excel con configuración regional en español
 
 ---
 
