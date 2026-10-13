@@ -33,6 +33,10 @@ de publicación.
 | Alpine.js | 3.17.4 | Interactividad ligera |
 
 - **Decisión**: gestión central de versiones con `Directory.Packages.props`.
+- **Nota de implementación (2026-10-07)**: .NET 10 SDK ya no admite VSTest con xunit.v3; se
+  activó Microsoft Testing Platform en `global.json` (`"test": { "runner": "Microsoft.Testing.Platform" }`)
+  y se retiraron `xunit.runner.visualstudio`, `Microsoft.NET.Test.Sdk` y `coverlet.collector`,
+  que solo aplican a VSTest.
 - **Razón**: una sola fuente de verdad para 6 proyectos; facilita el README de entrega.
 - **Alternativas**: versiones por `.csproj` (se desalinean); xUnit v2 2.9.3 (en mantenimiento,
   v3 es la línea activa y soporta .NET 10).
@@ -68,6 +72,9 @@ de publicación.
   `LoginPath = /cuenta/iniciar-sesion`, `AccessDeniedPath = /cuenta/acceso-denegado`. Todo
   inicio de sesión usa `isPersistent: false` (cookie de sesión: muere al cerrar el navegador;
   no existe "Recordarme").
+- **Nota de implementación**: en el entorno Development la cookie usa `SameAsRequest` para
+  poder probar con el perfil local `http` sin confiar el certificado de desarrollo; en
+  cualquier otro entorno es `Always`.
 - **Razón**: implementa literalmente las aclaraciones de la spec.
 - **Alternativas**: sesión persistente con "Recordarme" (descartada en clarificación).
 

@@ -1,0 +1,36 @@
+@model bool
+@{
+    var autenticado = User.Identity?.IsAuthenticated == true;
+}
+<li><a href="/">Inicio</a></li>
+@if (autenticado)
+{
+    <li><a href="/mis-boletos">Mis boletos</a></li>
+}
+@if (Model)
+{
+    <li>
+        <details>
+            <summary>Administración</summary>
+            <ul class="bg-base-100 rounded-box z-50 w-48 p-2 shadow">
+                <li><a href="/admin/usuarios">Usuarios</a></li>
+                <li><a href="/admin/eventos">Eventos</a></li>
+                <li><a href="/admin/categorias">Categorías</a></li>
+            </ul>
+        </details>
+    </li>
+    <li>
+        <details>
+            <summary>Reportes</summary>
+            <ul class="bg-base-100 rounded-box z-50 w-56 p-2 shadow">
+                <li><a href="/reportes/ocupacion">Ocupación</a></li>
+                <li><a href="/reportes/ingresos">Ingresos</a></li>
+                <li><a href="/reportes/ventas-por-categoria">Ventas por categoría</a></li>
+            </ul>
+        </details>
+    </li>
+}
+@if (autenticado)
+{
+    <li><a href="/perfil">Mi perfil</a></li>
+}

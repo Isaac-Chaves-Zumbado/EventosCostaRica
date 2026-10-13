@@ -1,0 +1,58 @@
+@model PerfilViewModel
+@{
+    ViewData["Title"] = "Mi perfil";
+}
+<h1 class="text-2xl font-bold mb-6">Mi perfil</h1>
+<partial name="_ErroresFormulario" />
+<div class="grid gap-6 md:grid-cols-2">
+    <section class="card bg-base-100 shadow">
+        <div class="card-body">
+            <h2 class="card-title">Mis datos</h2>
+            <form method="post" asp-action="ActualizarDatos" class="flex flex-col gap-3" novalidate>
+                <fieldset class="fieldset">
+                    <label class="label" asp-for="Perfil.Nombre">Nombre</label>
+                    <input class="input w-full" asp-for="Perfil.Nombre" required maxlength="100" />
+                    <span class="text-error text-sm" asp-validation-for="Perfil.Nombre"></span>
+                </fieldset>
+                <fieldset class="fieldset">
+                    <label class="label" asp-for="Perfil.Apellidos">Apellidos</label>
+                    <input class="input w-full" asp-for="Perfil.Apellidos" required maxlength="100" />
+                    <span class="text-error text-sm" asp-validation-for="Perfil.Apellidos"></span>
+                </fieldset>
+                <fieldset class="fieldset">
+                    <label class="label" for="correo">Correo</label>
+                    <input id="correo" class="input w-full" value="@Model.Perfil.Correo" readonly disabled />
+                </fieldset>
+                <fieldset class="fieldset">
+                    <label class="label" for="rol">Rol</label>
+                    <input id="rol" class="input w-full" value="@Model.Perfil.Rol" readonly disabled />
+                </fieldset>
+                <button type="submit" class="btn btn-primary">Guardar cambios</button>
+            </form>
+        </div>
+    </section>
+    <section class="card bg-base-100 shadow">
+        <div class="card-body">
+            <h2 class="card-title">Cambiar contraseña</h2>
+            <form method="post" asp-action="CambiarContrasena" class="flex flex-col gap-3" novalidate>
+                <fieldset class="fieldset">
+                    <label class="label" asp-for="Contrasena.ContrasenaActual">Contraseña actual</label>
+                    <input class="input w-full" asp-for="Contrasena.ContrasenaActual" type="password" autocomplete="current-password" required />
+                    <span class="text-error text-sm" asp-validation-for="Contrasena.ContrasenaActual"></span>
+                </fieldset>
+                <fieldset class="fieldset">
+                    <label class="label" asp-for="Contrasena.NuevaContrasena">Nueva contraseña</label>
+                    <input class="input w-full" asp-for="Contrasena.NuevaContrasena" type="password" autocomplete="new-password" required minlength="8" />
+                    <span class="text-error text-sm" asp-validation-for="Contrasena.NuevaContrasena"></span>
+                </fieldset>
+                <fieldset class="fieldset">
+                    <label class="label" asp-for="Contrasena.ConfirmacionContrasena">Confirmar nueva contraseña</label>
+                    <input class="input w-full" asp-for="Contrasena.ConfirmacionContrasena" type="password" autocomplete="new-password" required />
+                    <span class="text-error text-sm" asp-validation-for="Contrasena.ConfirmacionContrasena"></span>
+                </fieldset>
+                <p class="text-xs opacity-70">Al cambiarla se cerrarán tus sesiones abiertas en otros dispositivos.</p>
+                <button type="submit" class="btn btn-secondary">Cambiar contraseña</button>
+            </form>
+        </div>
+    </section>
+</div>

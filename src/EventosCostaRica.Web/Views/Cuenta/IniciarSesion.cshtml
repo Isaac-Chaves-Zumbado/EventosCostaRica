@@ -1,0 +1,30 @@
+@model IniciarSesionDto
+@{
+    ViewData["Title"] = "Iniciar sesión";
+    var returnUrl = ViewData["ReturnUrl"] as string;
+    var motivo = ViewData["Motivo"] as string;
+}
+<div class="max-w-md mx-auto card bg-base-100 shadow">
+    <div class="card-body">
+        <h1 class="card-title text-2xl">Iniciar sesión</h1>
+        @if (motivo is not null)
+        {
+            <div role="alert" class="alert alert-warning">@motivo</div>
+        }
+        <partial name="_ErroresFormulario" />
+        <form method="post" asp-action="IniciarSesion" asp-route-returnUrl="@returnUrl" class="flex flex-col gap-3" novalidate>
+            <fieldset class="fieldset">
+                <label class="label" asp-for="Correo">Correo</label>
+                <input class="input w-full" asp-for="Correo" type="email" autocomplete="email" required maxlength="150" />
+                <span class="text-error text-sm" asp-validation-for="Correo"></span>
+            </fieldset>
+            <fieldset class="fieldset">
+                <label class="label" asp-for="Contrasena">Contraseña</label>
+                <input class="input w-full" asp-for="Contrasena" type="password" autocomplete="current-password" required />
+                <span class="text-error text-sm" asp-validation-for="Contrasena"></span>
+            </fieldset>
+            <button type="submit" class="btn btn-primary mt-2">Iniciar sesión</button>
+        </form>
+        <p class="text-sm mt-2">¿No tienes cuenta? <a class="link link-primary" asp-action="Registrarse" asp-route-returnUrl="@returnUrl">Regístrate</a></p>
+    </div>
+</div>

@@ -1,0 +1,37 @@
+@{
+    var autenticado = User.Identity?.IsAuthenticated == true;
+    var esAdmin = User.IsInRole(Roles.Administrador);
+    var nombre = User.FindFirst(ClaimsSistema.NombreCompleto)?.Value;
+}
+<header class="navbar bg-base-100 shadow-sm sticky top-0 z-40 relative" x-data="{ abierto: false }">
+    <div class="navbar-start">
+        <button type="button" class="btn btn-ghost lg:hidden" aria-label="Abrir menú" x-on:click="abierto = !abierto" x-bind:aria-expanded="abierto">☰</button>
+        <a class="btn btn-ghost text-lg font-bold" href="/">🎫 Eventos CR</a>
+    </div>
+    <nav class="navbar-center hidden lg:flex" aria-label="Menú principal">
+        <ul class="menu menu-horizontal gap-1">
+            <partial name="_MenuOpciones" model="esAdmin" />
+        </ul>
+    </nav>
+    <div class="navbar-end gap-1">
+        <partial name="_SelectorTema" />
+        @if (autenticado)
+        {
+            <span class="hidden md:inline text-sm opacity-80" data-prueba="usuario-actual">@nombre</span>
+            <form method="post" action="/cuenta/cerrar-sesion">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-sm btn-outline">Cerrar sesión</button>
+            </form>
+        }
+        else
+        {
+            <a class="btn btn-sm btn-ghost" href="/cuenta/iniciar-sesion">Iniciar sesión</a>
+            <a class="btn btn-sm btn-primary" href="/cuenta/registrarse">Registrarse</a>
+        }
+    </div>
+    <nav class="lg:hidden absolute top-full left-0 w-full bg-base-100 shadow-md" x-show="abierto" x-cloak x-on:click.outside="abierto = false" aria-label="Menú móvil">
+        <ul class="menu w-full">
+            <partial name="_MenuOpciones" model="esAdmin" />
+        </ul>
+    </nav>
+</header>

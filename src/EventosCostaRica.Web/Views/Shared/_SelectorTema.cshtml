@@ -1,0 +1,22 @@
+<label class="swap swap-rotate btn btn-ghost btn-circle" title="Cambiar tema claro u oscuro"
+       x-data="selectorTema">
+    <input type="checkbox" class="theme-controller" value="dark" aria-label="Modo oscuro"
+           x-bind:checked="oscuro" x-on:change="cambiar($event.target.checked)" />
+    <span class="swap-off text-xl" aria-hidden="true">☀️</span>
+    <span class="swap-on text-xl" aria-hidden="true">🌙</span>
+</label>
+<script>
+    document.addEventListener('alpine:init', function () {
+        Alpine.data('selectorTema', function () {
+            return {
+                oscuro: document.documentElement.getAttribute('data-theme') === 'dark',
+                cambiar: function (valor) {
+                    this.oscuro = valor;
+                    var tema = valor ? 'dark' : 'light';
+                    document.documentElement.setAttribute('data-theme', tema);
+                    try { localStorage.setItem('tema', tema); } catch (e) { }
+                }
+            };
+        });
+    });
+</script>

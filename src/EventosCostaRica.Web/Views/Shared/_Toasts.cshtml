@@ -1,0 +1,23 @@
+@{
+    var exito = TempData[ExtensionesTempData.ClaveExito] as string;
+    var error = TempData[ExtensionesTempData.ClaveError] as string;
+}
+@if (exito is not null || error is not null)
+{
+    <div class="toast toast-top toast-end z-50" x-data="{ visible: true }" x-show="visible" x-init="setTimeout(() => visible = false, 6000)" role="status" aria-live="polite">
+        @if (exito is not null)
+        {
+            <div class="alert alert-success shadow-lg">
+                <span>@exito</span>
+                <button type="button" class="btn btn-ghost btn-xs" x-on:click="visible = false" aria-label="Cerrar">✕</button>
+            </div>
+        }
+        @if (error is not null)
+        {
+            <div class="alert alert-warning shadow-lg">
+                <span>@error</span>
+                <button type="button" class="btn btn-ghost btn-xs" x-on:click="visible = false" aria-label="Cerrar">✕</button>
+            </div>
+        }
+    </div>
+}

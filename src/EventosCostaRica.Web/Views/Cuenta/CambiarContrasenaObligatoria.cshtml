@@ -1,0 +1,33 @@
+@model CambiarContrasenaDto
+@{
+    ViewData["Title"] = "Cambiar contraseña";
+}
+<div class="max-w-md mx-auto card bg-base-100 shadow">
+    <div class="card-body">
+        <h1 class="card-title text-2xl">Cambia tu contraseña</h1>
+        <p class="text-sm opacity-80">Un administrador asignó tu contraseña. Por seguridad debes cambiarla antes de continuar.</p>
+        <partial name="_ErroresFormulario" />
+        <form method="post" asp-action="CambiarContrasenaObligatoria" class="flex flex-col gap-3" novalidate>
+            <fieldset class="fieldset">
+                <label class="label" asp-for="ContrasenaActual">Contraseña asignada</label>
+                <input class="input w-full" asp-for="ContrasenaActual" type="password" autocomplete="current-password" required />
+                <span class="text-error text-sm" asp-validation-for="ContrasenaActual"></span>
+            </fieldset>
+            <fieldset class="fieldset">
+                <label class="label" asp-for="NuevaContrasena">Nueva contraseña</label>
+                <input class="input w-full" asp-for="NuevaContrasena" type="password" autocomplete="new-password" required minlength="8" />
+                <span class="text-error text-sm" asp-validation-for="NuevaContrasena"></span>
+            </fieldset>
+            <fieldset class="fieldset">
+                <label class="label" asp-for="ConfirmacionContrasena">Confirmar nueva contraseña</label>
+                <input class="input w-full" asp-for="ConfirmacionContrasena" type="password" autocomplete="new-password" required />
+                <span class="text-error text-sm" asp-validation-for="ConfirmacionContrasena"></span>
+            </fieldset>
+            <button type="submit" class="btn btn-primary">Guardar contraseña</button>
+        </form>
+        <form method="post" action="/cuenta/cerrar-sesion">
+            @Html.AntiForgeryToken()
+            <button type="submit" class="btn btn-ghost btn-sm w-full">Cerrar sesión</button>
+        </form>
+    </div>
+</div>

@@ -1,0 +1,12 @@
+@{
+    ViewData["Title"] = "Administración";
+}
+<h1 class="text-2xl font-bold mb-6">Panel de administración</h1>
+<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <a class="card bg-base-100 shadow hover:shadow-lg" href="/admin/usuarios"><div class="card-body"><h2 class="card-title">👥 Usuarios</h2><p>Crear, editar, desactivar y restablecer contraseñas.</p></div></a>
+    <a class="card bg-base-100 shadow hover:shadow-lg" href="/admin/eventos"><div class="card-body"><h2 class="card-title">🎭 Eventos</h2><p>Crear, publicar, editar y cancelar eventos.</p></div></a>
+    <a class="card bg-base-100 shadow hover:shadow-lg" href="/admin/categorias"><div class="card-body"><h2 class="card-title">🏷️ Categorías</h2><p>Administrar las categorías de eventos.</p></div></a>
+    <a class="card bg-base-100 shadow hover:shadow-lg" href="/reportes/ocupacion"><div class="card-body"><h2 class="card-title">📊 Ocupación</h2><p>Vendidos y disponibles por evento y zona.</p></div></a>
+    <a class="card bg-base-100 shadow hover:shadow-lg" href="/reportes/ingresos"><div class="card-body"><h2 class="card-title">💰 Ingresos</h2><p>Ingresos por evento y zona en un rango de fechas.</p></div></a>
+    <a class="card bg-base-100 shadow hover:shadow-lg" href="/reportes/ventas-por-categoria"><div class="card-body"><h2 class="card-title">📈 Ventas por categoría</h2><p>Comparación entre categorías.</p></div></a>
+</div>
