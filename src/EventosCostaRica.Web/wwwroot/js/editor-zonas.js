@@ -9,6 +9,22 @@ document.addEventListener('alpine:init', function () {
             asientos: inicial.asientos,
             zonas: inicial.zonas.length > 0 ? inicial.zonas : [{ id: null, nombre: 'General', filaInicial: 1, filaFinal: inicial.filas, precio: 10000 }],
 
+            init: function () {
+                var self = this;
+                // Al cambiar la cantidad de filas, las zonas se ajustan en lugar de quedar con filas
+                // inexistentes (el navegador volvía el selector a "A"): la zona que llegaba a la última
+                // fila sigue llegando a la nueva última fila y las demás se recortan al nuevo máximo.
+                this.$watch('filas', function (nuevo, anterior) {
+                    var total = Math.min(Math.max(nuevo || 1, 1), 10);
+                    var previo = Math.min(Math.max(anterior || 1, 1), 10);
+                    self.zonas.forEach(function (zona) {
+                        var llegabaAlFinal = zona.filaFinal === previo;
+                        zona.filaInicial = Math.min(zona.filaInicial, total);
+                        zona.filaFinal = llegabaAlFinal ? total : Math.min(zona.filaFinal, total);
+                    });
+                });
+            },
+
             listaFilas: function () {
                 var total = Math.min(Math.max(this.filas || 1, 1), 10);
                 return Array.from({ length: total }, function (_, i) { return i + 1; });
