@@ -15,6 +15,7 @@ internal sealed class ApplicationUserConfiguracion : IEntityTypeConfiguration<Ap
         builder.Property(u => u.Email).HasMaxLength(150);
         builder.Property(u => u.Activo).HasDefaultValue(true);
         builder.Property(u => u.DebeCambiarContrasena).HasDefaultValue(false);
+        builder.Property(u => u.BusquedaNormalizada).HasMaxLength(400).IsRequired().HasDefaultValue(string.Empty);
         builder.HasIndex(u => u.NormalizedEmail).IsUnique();
     }
 }

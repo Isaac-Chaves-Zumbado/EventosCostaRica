@@ -1,0 +1,28 @@
+@model UsuarioListadoDto
+@{
+    var accion = Model.Activo ? "Desactivar" : "Reactivar";
+}
+<div x-data="{ abierto: false }">
+    <a class="btn btn-xs @(Model.Activo ? "btn-warning" : "btn-success")"
+       asp-action="ConfirmarCambioEstado" asp-route-id="@Model.Id"
+       x-on:click.prevent="abierto = true">@accion</a>
+    <dialog class="modal" x-bind:open="abierto" x-on:keydown.escape.window="abierto = false">
+        <div class="modal-box text-left">
+            <h3 class="font-bold text-lg">@accion usuario</h3>
+            <p class="py-4">
+                ¿Seguro que deseas @accion.ToLowerInvariant() a <strong>@Model.NombreCompleto</strong> (@Model.Correo)?
+                @if (Model.Activo)
+                {
+                    <span>No podrá iniciar sesión; su historial de compras se conserva.</span>
+                }
+            </p>
+            <div class="modal-action">
+                <button type="button" class="btn" x-on:click="abierto = false">Cancelar</button>
+                <form method="post" asp-action="@accion" asp-route-id="@Model.Id">
+                    <button type="submit" class="btn @(Model.Activo ? "btn-warning" : "btn-success")">@accion</button>
+                </form>
+            </div>
+        </div>
+        <div class="modal-backdrop" x-on:click="abierto = false"></div>
+    </dialog>
+</div>

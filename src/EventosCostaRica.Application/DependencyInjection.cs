@@ -1,5 +1,7 @@
 using EventosCostaRica.Application.Comun;
+using System.Reflection;
 using EventosCostaRica.Application.Cuentas;
+using EventosCostaRica.Application.Usuarios;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -15,8 +17,12 @@ public static class DependencyInjection
     /// </summary>
     /// <param name="services">Colección de servicios.</param>
     /// <param name="licenciaAutoMapper">Clave de licencia de AutoMapper (user-secrets); opcional.</param>
+    /// <param name="ensambladosPerfiles">Ensamblados adicionales con perfiles de AutoMapper (por ejemplo Infrastructure).</param>
     /// <returns>La misma colección para encadenar llamadas.</returns>
-    public static IServiceCollection AgregarApplication(this IServiceCollection services, string? licenciaAutoMapper)
+    public static IServiceCollection AgregarApplication(
+        this IServiceCollection services,
+        string? licenciaAutoMapper,
+        params Assembly[] ensambladosPerfiles)
     {
         var ensamblado = typeof(DependencyInjection).Assembly;
 
@@ -28,7 +34,7 @@ public static class DependencyInjection
             {
                 cfg.LicenseKey = licenciaAutoMapper;
             }
-        }, ensamblado);
+        }, [ensamblado, .. ensambladosPerfiles]);
 
         services.AgregarServiciosDeAplicacion();
         return services;
@@ -40,5 +46,6 @@ public static class DependencyInjection
     {
         services.AddScoped<IServicioCuenta, ServicioCuenta>();
         services.AddScoped<IServicioPerfil, ServicioPerfil>();
+        services.AddScoped<IServicioAdministracionUsuarios, ServicioAdministracionUsuarios>();
     }
 }

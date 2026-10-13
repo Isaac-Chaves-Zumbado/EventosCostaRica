@@ -151,6 +151,42 @@ internal sealed class ServicioIdentidad : IServicioIdentidad
     }
 
     /// <inheritdoc />
+    public async Task<Resultado> RestablecerContrasenaAsync(Guid usuarioId, string nueva, CancellationToken ct)
+    {
+        var cuenta = await _userManager.FindByIdAsync(usuarioId.ToString());
+        if (cuenta is null)
+        {
+            return Resultado.Error("Usuario no encontrado");
+        }
+
+        // ResetPasswordAsync aplica la política y rota el security stamp.
+        var token = await _userManager.GeneratePasswordResetTokenAsync(cuenta);
+        var cambio = await _userManager.ResetPasswordAsync(cuenta, token, nueva);
+        if (!cambio.Succeeded)
+        {
+            return AResultado(cambio);
+        }
+
+        if (cuenta.Activo)
+        {
+            await _userManager.SetLockoutEndDateAsync(cuenta, null);
+        }
+
+        await _userManager.ResetAccessFailedCountAsync(cuenta);
+        return Resultado.Exito();
+    }
+
+    /// <inheritdoc />
+    public async Task InvalidarSesionesAsync(Guid usuarioId, CancellationToken ct)
+    {
+        var cuenta = await _userManager.FindByIdAsync(usuarioId.ToString());
+        if (cuenta is not null)
+        {
+            await _userManager.UpdateSecurityStampAsync(cuenta);
+        }
+    }
+
+    /// <inheritdoc />
     public async Task IniciarSesionDirectaAsync(Guid usuarioId, CancellationToken ct)
     {
         var cuenta = await _userManager.FindByIdAsync(usuarioId.ToString());
@@ -178,10 +214,8 @@ internal sealed class ServicioIdentidad : IServicioIdentidad
 
     /// <summary>Recalcula columnas derivadas de los datos del usuario.</summary>
     /// <param name="cuenta">Cuenta a actualizar.</param>
-    internal static void AplicarDatosDerivados(ApplicationUser cuenta)
-    {
-        _ = cuenta;
-    }
+    internal static void AplicarDatosDerivados(ApplicationUser cuenta) =>
+        cuenta.BusquedaNormalizada = NormalizadorTexto.Normalizar($"{cuenta.Nombre} {cuenta.Apellidos} {cuenta.Email}");
 
     private async Task<RolUsuario> ObtenerRolAsync(ApplicationUser cuenta)
     {
